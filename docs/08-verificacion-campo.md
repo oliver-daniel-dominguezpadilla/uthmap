@@ -96,13 +96,9 @@ antes → `flutter test integration_test/haptics_probe_test.dart -d <id>` →
 (funciona) o `ignored_unsupported` (no). Sin baseline previo el dumpsys arrastra registros ajenos.
 - **σ numérica de la aguja en este terminal**: sin magnetómetro (`sensor or listener is null`), no hay heading que medir; ver D-36.
 
-## 8. Pendiente de git (D-29)
-El `.gitignore` sigue ignorando `docs` y `\docs`; lo edita el humano. Orden:
-1. Quitar de `.gitignore` las líneas `docs` y `\docs`; dejar `.opencode` y `opencode.json` (D-29). `AGENTS.md` se versiona desde 2026-11-24 (D-40), así que **no** debe ignorarse.
-2. `git status --short` y revisar que solo aparezcan T08–T14, este doc y `docs/` (nada de `build/`
-   ni `.dart_tool/`).
-3. `flutter analyze` + `flutter test` (122/122) antes de stagear.
-4. `git add -A` → commit propuesto: `feat(f1): fixes de campo T08-T14, nav sheet desplazable y mainEntrance nullable`
-   (se cierra en puerta GC, nunca desde el Operador).
-5. Añadir `docs/08-verificacion-campo.md` a la tabla de `AGENTS.md` (lo edita el humano: el agente
-   tiene `deny edit` ahí).
+## 8. Git: resuelto (2026-11-28)
+`docs/` está versionado desde D-29/D-40 y el árbol quedó limpio en **GC-3** (`51164b8` código +
+`3b8e243` docs, push a `main`). `docs/09-*.docx` queda **fuera de git** por D-46 (binario derivado).
+El `.gitignore` lo edita el humano; el Arquitecto no tiene permiso ahí. De esta sección solo sigue
+vigente la guarda de procedencia del §1.7: commit + `version` anotados y APK previo desinstalado, o el
+bloque no cuenta como evidencia.
