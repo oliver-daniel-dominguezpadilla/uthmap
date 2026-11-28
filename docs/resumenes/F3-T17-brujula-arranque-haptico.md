@@ -28,8 +28,10 @@ con sensores reales, y la llegada al destino no producía ningún aviso percepti
 - Sin build Android ni ejecución en dispositivo en esta tarea.
 
 ## Pendientes y riesgos
-- **Campo:** confirmar que la aguja responde al primer giro real y que el doble impacto se percibe.
-  El SM-A065M sigue sin *rotation vector* (D-36), así que σ < 5° espera otro terminal.
+- **Validación en dispositivo fallida (2026-11-24):** al girar, la aguja sigue sin moverse; al llegar,
+  no hay sonido ni vibración. Sin el log del panel no se puede separar build viejo, ausencia de
+  eventos del magnetómetro (D-36) o vibración del sistema apagada. Seguimiento en **T18**.
+- El SM-A065M no soporta *rotation vector*: σ < 5° espera otro terminal (D-36).
 - **T16 abierto:** la imprecisión de posición es del GPS + `FixGate ≤ 30 m`; endurecerlo o pasar a
   `LocationAccuracy.best` es decisión GD, no se tocó.
 - **T15 abierto:** `Ver mapa OSM` → `Bad state: No element`, falta stack trace de campo.

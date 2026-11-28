@@ -1,0 +1,688 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta charset="utf-8">
+<title>UthMap - Documentacion del Proyecto Final</title>
+<style>
+@page { size: 21cm 29.7cm; margin: 2.4cm 2.2cm 2.4cm 2.2cm; }
+body { font-family: Calibri, Carlito, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1A1A1A; }
+h1 { font-size: 16pt; color: #111111; border-bottom: 1px solid #D8DCE3; padding-bottom: 3pt; margin-top: 22pt; margin-bottom: 10pt; page-break-after: avoid; }
+h2 { font-size: 13pt; color: #1F2937; margin-top: 16pt; margin-bottom: 7pt; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #1F2937; margin-top: 13pt; margin-bottom: 5pt; page-break-after: avoid; }
+h4 { font-size: 11pt; color: #0055FF; margin-top: 11pt; margin-bottom: 4pt; page-break-after: avoid; }
+p { margin: 0 0 8pt 0; text-align: justify; }
+ul, ol { margin: 0 0 9pt 0; padding-left: 20pt; }
+li { margin-bottom: 4pt; text-align: justify; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; line-height: 1.25; background: #F5F6F8; border: 1px solid #D8DCE3; padding: 7pt 8pt; margin: 6pt 0 10pt 0; white-space: pre-wrap; page-break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #F5F6F8; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9.5pt; }
+th { background: #F0F2F6; border: 1px solid #D8DCE3; padding: 5pt 6pt; text-align: left; }
+td { border: 1px solid #D8DCE3; padding: 4pt 6pt; vertical-align: top; }
+.pend { color: #B00020; font-weight: bold; }
+.pendbox { border: 1px dashed #B00020; background: #FDF1F3; color: #7A0016; padding: 8pt 10pt; margin: 8pt 0; font-size: 10pt; }
+.nota { border-left: 3px solid #0055FF; background: #F4F7FF; padding: 7pt 10pt; margin: 8pt 0; font-size: 10pt; }
+.caption { font-size: 9pt; color: #555555; text-align: center; margin: 2pt 0 12pt 0; }
+.cover-title { font-size: 26pt; font-weight: bold; color: #0055FF; line-height: 1.15; margin: 0 0 6pt 0; }
+.cover-sub { font-size: 14pt; color: #1F2937; margin: 0 0 24pt 0; }
+.cover-meta { font-size: 11pt; color: #333333; line-height: 1.7; }
+.pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<p style="margin-top:60pt;font-size:26pt;font-weight:bold;color:#0055FF;line-height:1.15;">UthMap</p>
+<p class="cover-sub">Aplicación móvil de orientación y guía del campus mediante brújula, GPS y catálogo descargable</p>
+<p class="cover-meta">
+<b>Documentación funcional, técnica y de validación</b><br>
+Proyecto final &mdash; Desarrollo de Aplicaciones Móviles<br>
+Universidad Tecnológica de Hermosillo<br><br>
+<b>Integrantes del equipo:</b> <span class="pend">[COMPLETAR: nombre completo y matrícula de cada integrante]</span><br>
+<b>Profesor:</b> <span class="pend">[COMPLETAR: nombre del profesor]</span><br>
+<b>Repositorio:</b> <span class="pend">[COMPLETAR: URL del repositorio en GitLab]</span><br>
+<b>Fecha de entrega:</b> 25 de noviembre de 2026
+</p>
+
+<h1 class="pagebreak">1. Introducción o contexto del proyecto</h1>
+
+<h2>1.1. Propósito de la aplicación y punto de partida</h2>
+
+<h3>Qué resuelve la app móvil de orientación y guía en el campus</h3>
+<p>UthMap resuelve un problema muy concreto y cotidiano dentro de la Universidad Tecnológica de Hermosillo: llegar a un edificio que no se conoce. Los planos impresos y los mapas genéricos fallan por tres motivos que comprobamos durante el desarrollo: no usan los nombres internos que emplea la comunidad (códigos como K, L o M, que nadie relaciona con el nombre oficial del inmueble), no indican por qué puerta se entra y, sobre todo, no dicen hacia dónde caminar. Un mapa muestra el punto, pero no la dirección.</p>
+<p>La aplicación ataca exactamente esa carencia. Utilizando únicamente el GPS, el magnetómetro y un catálogo de edificios descargado previamente, dibuja una aguja que apunta al acceso del edificio elegido y la corrige en tiempo real conforme el usuario gira el teléfono. El resultado es la frase que el usuario necesita: &laquo;al frente, sigue recto&raquo;, &laquo;a tu derecha, gira a la derecha&raquo;. No hay servidores de mapas de pago ni SDKs comerciales: la orientación se calcula con trigonometría sobre coordenadas geodésicas y se presenta con la estética del wireframe aprobado.</p>
+<p>El sistema opera en dos modos que responden a dos intenciones distintas. El <b>Modo A (dirigido)</b> se activa al elegir un destino del directorio: la aguja apunta al acceso principal, se muestra la distancia en metros y, al entrar en el radio de llegada, la app abre la ficha del edificio con un doble aviso háptico ligero. El <b>Modo B (exploración)</b> no tiene destino: evalúa todos los edificios del catálogo y, cuando el usuario entra en el radio de cobertura de alguno, lo anuncia como edificio cercano con una vibración más intensa. Esta separación es deliberada, porque un estudiante que camina sin rumbo fijo y uno que busca el laboratorio de cómputo necesitan información diferente.</p>
+
+<h3>Beneficios para la comunidad estudiantil</h3>
+<ul>
+<li><b>Menos fricción el primer día.</b> Los alumnos de nuevo ingreso no tienen que preguntar dónde está Servicios Escolares ni interpretar un croquis; la app les dice hacia dónde girar y a cuántos metros están.</li>
+<li><b>Funciona sin señal.</b> Tras la primera sincronización, el catálogo, las fichas y los medios quedan almacenados en el dispositivo. El campus tiene zonas con cobertura irregular y la navegación no depende de la red: es un invariante de diseño, no una mejora opcional.</li>
+<li><b>Información útil en el momento útil.</b> Horarios, dependencias, etiquetas de búsqueda y fotografías del acceso viven en la misma pantalla donde está la aguja, sin cambiar de aplicación.</li>
+<li><b>Orientación para visitantes.</b> Padres, proveedores y aspirantes recorren el campus sin conocerlo; una guía que habla en lenguaje natural (&laquo;a tus espaldas&raquo;) es más útil que un plano con norte.</li>
+<li><b>Bajo costo de operación.</b> No hay licencias de mapas ni backend propio: los datos viven en el servicio institucional Orionis y el cliente los consume como archivo, no como servicio en línea permanente.</li>
+</ul>
+
+<h3>Punto de partida del equipo antes de desarrollar</h3>
+<p>Antes de escribir la primera línea de código reunimos cinco fuentes que definieron el alcance y evitaron improvisar sobre la marcha:</p>
+<ol>
+<li><b>El documento del proyecto final entregado por el profesor</b>, que fija los niveles mínimos (navegación por rumbo, exploración por proximidad, consulta de fichas), los extras y la obligación de conservar la fidelidad visual del wireframe.</li>
+<li><b>El manual HTML de endpoints del servicio Orionis</b>, con el contrato de <code>/ultima_actualizacion</code> y <code>/sincronizar_v2</code>, el esquema de los edificios y la política de límite de peticiones (HTTP 429). Antes de escribir el analizador pedimos y guardamos una respuesta real del servicio como archivo de prueba de 5&nbsp;851&nbsp;bytes, porque deducir los campos del manual habría producido un modelo incorrecto.</li>
+<li><b>Los cuatro wireframes de alta fidelidad</b> (bienvenida, directorio, ficha y navegación, en variantes compacta y amplia), que se convirtieron en la referencia visual obligatoria: tipografía Space Grotesk y Space Mono, tema blanco y azul <code>#0055FF</code> como único acento.</li>
+<li><b>Una captura del campus con los puntos GPS reales</b>, utilizada solo como referencia de campo para contrastar coordenadas con el payload. Confirmó que el campus es UTH Hermosillo (latitud 29.0085, longitud &minus;110.9022) y que la declinación magnética esperada ronda los 7&ndash;8&deg; este, dato que resultó crítico para calibrar la brújula.</li>
+<li><b>Un prototipo Flutter previo, completamente simulado</b>, que ya contenía la estética, la aguja y las funciones geodésicas. Decidimos evolucionarlo en lugar de reescribirlo: el objetivo era sustituir datos y sensores falsos por reales sin alterar la interfaz aprobada.</li>
+</ol>
+
+<h2>1.2. Reparto de trabajo y uso de IA</h2>
+
+<h3>1.2.1. Repositorio y arranque del proyecto</h3>
+<p>El proyecto base de Flutter lo creó <span class="pend">[COMPLETAR: quién ejecutó la creación del proyecto y en qué equipo]</span> y el repositorio en GitLab lo creó <span class="pend">[COMPLETAR: quién lo creó y con qué visibilidad]</span>. La vinculación entre el proyecto local y GitLab, la definición de la rama principal, la política de ramas y la ejecución de las subidas de código las llevó <span class="pend">[COMPLETAR: quién]</span>.</p>
+<p>El flujo fue sencillo a propósito: una rama <code>main</code> estable, trabajo local por bloques y commits con mensaje en formato convencional (<code>feat</code>, <code>fix</code>, <code>docs</code>). Ningún bloque se publicaba sin <code>flutter analyze</code> limpio y la batería de pruebas en verde. Esa regla, aunque parezca burocrática, evitó varias regresiones: en dos ocasiones una corrección de interfaz rompió pruebas de cálculo y el commit no llegó a salir.</p>
+
+<h3>1.2.2. Planificación y reparto con apoyo de IA</h3>
+<p>La IA no se usó como generador de código a ciegas, sino como herramienta de planificación con un rol explícito. Definimos dos roles sobre el mismo modelo de lenguaje: un <b>arquitecto</b>, que solo analiza, escribe especificaciones y descompone el trabajo en tareas atómicas, y un <b>operador</b>, que implementa una sola tarea a la vez y devuelve un reporte con los comandos ejecutados y sus resultados. El arquitecto tiene prohibido tocar el código y el operador tiene prohibido rediseñar: cualquier desviación vuelve al arquitecto.</p>
+<p>Ese reparto se materializó en siete documentos de especificación escritos antes del código: requisitos y trazabilidad, contrato de la API, algoritmos con vectores de prueba, arquitectura móvil, sistema de diseño, flujo de trabajo y protocolo de orquestación. Además se mantuvo un tablero de estado con cada tarea, sus reintentos y sus criterios de aceptación. La consecuencia práctica es que cada cambio llegó con su justificación escrita y ningún integrante tuvo que adivinar por qué una función estaba implementada de cierta manera.</p>
+<p>El reparto de la investigación siguió la naturaleza del problema: <span class="pend">[COMPLETAR: quién investigó GPS y permisos]</span> se encargó de la librería de geolocalización y del ciclo de permisos; <span class="pend">[COMPLETAR: quién]</span> estudió la fórmula de Haversine y el cálculo de rumbo, incluido el paso de 360&deg; a 0&deg;; <span class="pend">[COMPLETAR: quién]</span> profundizó en el magnetómetro, el filtro pasa-bajas y la declinación magnética; <span class="pend">[COMPLETAR: quién]</span> trabajó el almacenamiento local y la sincronización con la API; y <span class="pend">[COMPLETAR: quién]</span> tradujo los wireframes a componentes de Flutter. La integración se hizo por contrato: quien consumía una función acordaba su firma antes de que existiera, de modo que el cálculo geodésico pudo probarse con vectores numéricos mientras la interfaz todavía era un esbozo.</p>
+
+<h3>1.2.3. Codificación, pruebas y dinámica del equipo</h3>
+<p>La codificación se organizó por módulos con fronteras claras: <code>lib/core/</code> contiene funciones puras (geodesia, geocercas, calidad de sensores) sin dependencias de Flutter ni de plugins; <code>lib/data/</code> contiene modelos, cliente HTTP, repositorio de catálogo y caché de medios; <code>lib/state/</code> orquesta el estado de navegación; y <code>lib/ui/</code> contiene pantallas y componentes. Cada integrante fue responsable de los módulos que investigó, y la regla de oro fue que la lógica pura no podía importar nada de interfaz, de modo que pudiera verificarse sin emulador.</p>
+<p>La verificación del código generado por IA nunca se limitó a que compilara. Para cada módulo se hizo lo siguiente: se leyó el código completo antes de aceptarlo, se identificaron los supuestos ocultos (por ejemplo, que todo edificio tiene al menos una coordenada), se escribió una prueba que fallara si el supuesto se rompía y se ejecutó el analizador estático hasta dejarlo sin advertencias. La suite pasó de 20 pruebas en el prototipo original a 128 al cierre de la etapa actual, y varias existen precisamente porque una suposición de la IA resultó falsa al ejecutarse.</p>
+<p>Las pruebas se hicieron en dos niveles. Las automáticas (<code>flutter test</code>) cubren geodesia con vectores calculados a mano, el analizador del payload real, el filtro de calidad de posiciones, el reintento ante el límite de peticiones, la caché de medios y el comportamiento de los widgets en pantalla pequeña. Las manuales se hicieron en dispositivo físico, un Samsung SM-A065M con Android, porque el emulador no reporta magnetómetro ni GPS reales y cualquier validación de sensores ahí habría sido ficticia. En ese teléfono se detectaron y corrigieron tres defectos que las pruebas automáticas no podían ver: un desbordamiento de 22&nbsp;px en el panel de navegación a 360&times;800, una excepción al consultar el acceso de un edificio sin entradas y una aguja que no giraba por un valor inicial mal sembrado en el filtro.</p>
+<p>El desarrollo se concentró en <span class="pend">[COMPLETAR: una / dos / tres]</span> computadora(s): <span class="pend">[COMPLETAR: quién tenía el entorno principal]</span>. Los demás integrantes participaron mediante <span class="pend">[COMPLETAR: revisión de código, pruebas en su propio teléfono, redacción de especificaciones, diseño de pantallas, etc.]</span>. La concentración no impidió la participación porque el repositorio contenía también la documentación y el tablero de tareas: cualquiera podía revisar un diff, cuestionar una decisión o instalar el APK de prueba en su propio dispositivo.</p>
+
+<h3>1.2.4. Responsabilidad en el uso de IA y validación del código</h3>
+<p>Usamos IA en cinco frentes concretos: generar el esqueleto de clases nuevas (el repositorio de catálogo y el filtro de calidad de posiciones), explicar fórmulas que no dominábamos (declinación magnética e histéresis de geocercas), adaptar el analizador JSON al contrato real del servicio, proponer pruebas para casos límite y redactar documentación técnica. En todos los casos hubo que ajustar la salida: la primera versión del cliente HTTP lanzaba excepciones al consumidor y exigimos que devolviera un resultado tipado para que un error 429 nunca bloqueara la interfaz; la primera versión del analizador suponía que todos los edificios traen coordenadas, cuando el payload real incluye dos inmuebles sin ninguna; y la primera versión del filtro de brújula arrancaba con un valor sembrado que desviaba el rumbo decenas de lecturas.</p>
+<p>La validación se hizo con tres preguntas por cada entrega: ¿el resultado coincide con lo que dice el contrato del servicio o el wireframe?, ¿qué pasa cuando falta un dato, hay un error de red o el sensor no responde?, ¿podemos explicar cada línea sin leerla de nuevo? Si alguna respuesta era negativa, la tarea no se cerraba. Se establecieron además invariantes numéricos que no se negocian (radio terrestre de 6&nbsp;371&nbsp;000&nbsp;m, llegada igual al mínimo entre 15&nbsp;m y el radio de cobertura, ángulo de aguja igual al rumbo menos el rumbo del usuario, módulo 360) y se congelaron con pruebas, de modo que una modificación futura que los rompiera fallara de inmediato.</p>
+<p>Dominios para explicación en vivo: <span class="pend">[COMPLETAR: qué parte domina cada integrante; por ejemplo: &laquo;integrante 1: geodesia y Haversine; integrante 2: sensores y filtro; integrante 3: interfaz y sistema de diseño&raquo;]</span>.</p>
+
+<h1 class="pagebreak">2. Alcance actual y futuros</h1>
+
+<h2>2.1. Alcance actual implementado</h2>
+<p>La entrega actual no es una maqueta: los datos provienen del servicio Orionis y los sensores son los del teléfono. Lo que sigue es lo que quedó operando, verificado en dispositivo físico y cubierto por pruebas automáticas.</p>
+
+<h3>Modos de navegación</h3>
+<ul>
+<li><b>Modo A, navegación dirigida por rumbo.</b> El usuario elige un edificio en el directorio. La app dibuja una aguja cuyo ángulo es el rumbo geodésico al acceso menos el rumbo del usuario, normalizado a 0&ndash;360&deg;, y lo traduce a lenguaje natural (&laquo;al frente&raquo;, &laquo;a tu derecha&raquo;, &laquo;a tus espaldas&raquo;, &laquo;a tu izquierda&raquo;). Muestra la distancia en metros, calculada con Haversine sobre coordenadas reales.</li>
+<li><b>Modo B, exploración por proximidad.</b> Sin destino seleccionado, la app compara la posición actual contra todas las coordenadas de todos los edificios y, cuando el usuario entra en el radio de cobertura, anuncia el edificio cercano con vibración y lo refleja en la interfaz. La salida de la geocerca usa histéresis de 5&nbsp;m para evitar parpadeos en el borde.</li>
+<li><b>Llegada.</b> En Modo A el radio de llegada es el mínimo entre 15&nbsp;m y el radio de cobertura del edificio, y al alcanzarlo se abre la ficha con un doble aviso háptico ligero.</li>
+</ul>
+
+<h3>Pantallas y funciones</h3>
+<ul>
+<li><b>Bienvenida</b> con acceso al directorio y al modo de exploración.</li>
+<li><b>Directorio</b> con búsqueda insensible a mayúsculas y acentos, tarjetas con foto del edificio, categoría y etiquetas, y miniaturas descargadas vía caché.</li>
+<li><b>Ficha de edificio</b> con horarios, dependencias, descripción, fotografía, reproducción de video cuando el servicio entrega una URL válida y mapa isométrico del inmueble derivado del perímetro.</li>
+<li><b>Pantalla de navegación</b> con aguja, distancia, cuadrante, panel deslizable de destino y botón de vista alternativa de mapa.</li>
+<li><b>Vista de mapa libre (OpenStreetMap)</b> con teselas, marcador del usuario orientado por rumbo, marcadores por edificio y línea al destino. Es un extra: la aguja sigue siendo la vista principal.</li>
+<li><b>Panel de ajustes de sensores</b> con declinación magnética persistida, exactitud de la brújula y registro de las últimas 40 lecturas para diagnóstico en campo.</li>
+</ul>
+
+<h3>Datos, red y almacenamiento</h3>
+<ul>
+<li><b>Sincronización contra Orionis</b> en el arranque: se consulta <code>/ultima_actualizacion</code> y solo se descarga el catálogo completo si la marca de tiempo cambió, con reemplazo atómico en una sola escritura.</li>
+<li><b>Identificación del dispositivo</b> mediante un UUID persistido que se envía en la cabecera <code>X-Device-Id</code>. El contrato no usa autenticación ni tokens.</li>
+<li><b>Resistencia al límite de peticiones</b>: un único reintento cuando el servicio responde 429 y la cabecera <code>Retry-After</code> no supera 2&nbsp;s; en cualquier otro caso se cae a modo sin conexión conservando el catálogo local intacto.</li>
+<li><b>Operación sin red</b>: catálogo, fichas y medios quedan cacheados. Si no hay red y no hay catálogo local, se carga el catálogo incluido en la aplicación para que el directorio nunca quede vacío.</li>
+<li><b>Medios remotos</b> con caché en disco y precarga de hasta tres videos en paralelo tras el arranque, cada uno con 20&nbsp;s de límite y degradación silenciosa si falla.</li>
+</ul>
+
+<h3>Sensores reales</h3>
+<ul>
+<li>Posición por flujo continuo de <code>geolocator</code> con precisión alta y filtro de distancia de 2&nbsp;m, sometida a un filtro de calidad que descarta posiciones imprecisas (más de 30&nbsp;m), repetidas o con saltos imposibles.</li>
+<li>Rumbo por <code>flutter_compass</code> con corrección de declinación magnética configurable entre &minus;30&deg; y 30&deg;, filtro pasa-bajas de primer orden (&alpha;&nbsp;=&nbsp;0.15) que resuelve el cruce de 360&deg; a 0&deg;, y descarte del valor inicial sembrado en la primera lectura real.</li>
+<li>Pausa y reanudación de ambos flujos según el ciclo de vida de la aplicación, para no consumir batería en segundo plano.</li>
+</ul>
+
+<h2>2.2. Qué quedó fuera del alcance</h2>
+<p>Cada exclusión tiene una razón verificable y no una excusa de tiempo:</p>
+<table>
+<tr><th style="width:26%">Elemento</th><th style="width:37%">Motivo</th><th style="width:37%">Consecuencia para el usuario</th></tr>
+<tr><td>Video de los edificios</td><td>El servicio devuelve <code>url_video</code> en nulo para los cinco edificios del payload real; no existe archivo que reproducir y no se fabrican medios falsos.</td><td>La ficha muestra la fotografía y el texto; el reproductor aparece solo si algún día llega una URL válida.</td></tr>
+<tr><td>Sonido en las alertas de Android</td><td>La llamada de sonido del sistema que se usaba (<code>SystemSoundType.alert</code>) es una API de iOS y no hace nada en Android.</td><td>Las alertas se perciben por vibración y por cambio en la interfaz.</td></tr>
+<tr><td>Medición de exactitud de la brújula inferior a 5&deg;</td><td>El teléfono de pruebas no soporta vector de rotación, así que el rumbo se obtiene de acelerómetro y magnetómetro con error declarado alto.</td><td>La aguja funciona con ruido mayor; la medición fina exige un terminal con giroscopio.</td></tr>
+<tr><td>Dos edificios del payload sin coordenadas</td><td>No tienen ningún punto geográfico; no se puede navegar a un destino inexistente.</td><td>Se excluyen del catálogo navegable y se contabilizan como omitidos.</td></tr>
+<tr><td>Huella isométrica propia de cada edificio</td><td>El contrato no entrega el campo de mapa; se deriva del perímetro con una altura visual constante.</td><td>El mapa isométrico es esquemático, no un levantamiento arquitectónico.</td></tr>
+<tr><td>Versión iOS y versión web</td><td>El alcance acordado es Android primero; el tiempo de compilación web (5&ndash;8 minutos) hacía inviable el ciclo de trabajo.</td><td>El código es portable, pero solo Android está validado en dispositivo.</td></tr>
+<tr><td>Backend propio y autenticación</td><td>El contrato institucional no expone usuarios ni credenciales: la app es un cliente de solo lectura.</td><td>No hay cuentas, ni historial, ni favoritos en servidor.</td></tr>
+</table>
+
+<h2>2.3. Alcances futuros</h2>
+<ul>
+<li><b>Guía por voz.</b> Convertir el cuadrante ya calculado en una instrucción hablada elimina la necesidad de mirar la pantalla mientras se camina, que es justo cuando la aguja es menos útil.</li>
+<li><b>Posicionamiento interior con balizas.</b> El GPS falla dentro de los edificios; una malla de balizas Bluetooth de bajo consumo resolvería el último tramo (pasillo y puerta de aula).</li>
+<li><b>Asistente conversacional.</b> Un chat que responda &laquo;¿dónde tomo clase de bases de datos?&raquo; requiere cruzar el catálogo con el horario del alumno, lo que implica autenticación y, por tanto, un backend propio.</li>
+<li><b>Rutas peatonales reales.</b> Hoy la distancia es en línea recta; integrar un grafo de andadores permitiría indicar &laquo;sigue el pasillo y gira en la fuente&raquo;.</li>
+<li><b>Accesibilidad.</b> Anuncios para lectores de pantalla, contraste verificado y rutas libres de escalones.</li>
+<li><b>Salud del catálogo.</b> Panel para que la institución edite edificios, radios y accesos sin tocar el servicio, y telemetría anónima de destinos más buscados.</li>
+</ul>
+
+<h1>3. Otras áreas de aplicación</h1>
+<p>La idea central &mdash;catálogo descargable, posición del dispositivo, rumbo y proximidad&mdash; no depende de un campus universitario. Sirve en cualquier recinto donde el visitante no conoce la distribución y donde la señal es irregular.</p>
+<ul>
+<li><b>Hospitales y clínicas.</b> Un paciente que busca el laboratorio de análisis no necesita un plano: necesita saber que la entrada correcta es la del edificio B y que está a 40&nbsp;m a su izquierda. La geocerca de proximidad puede avisar al llegar a la ventanilla de admisión.</li>
+<li><b>Aeropuertos y centrales de autobuses.</b> Con radios de cobertura bien elegidos, la app anunciaría la sala de espera, la puerta de embarque o el área de reclamo de equipaje al pasar cerca, sin depender de pantallas fijas.</li>
+<li><b>Ferias, festivales y exposiciones.</b> Recintos temporales donde el mapa cambia cada año: basta actualizar el catálogo en el servicio para que todos los asistentes vean la versión nueva la próxima vez que abran la app.</li>
+<li><b>Museos y zoológicos.</b> Cada pieza o exhibición es un punto con ficha; el Modo B funciona como audioguía por proximidad y el Modo A como recorrido sugerido.</li>
+<li><b>Industria y obra.</b> Plantas y predios grandes donde un técnico nuevo debe localizar tableros o almacenes; el catálogo puede incluir protocolos de seguridad por zona.</li>
+<li><b>Centros comerciales y estacionamientos.</b> Localizar un local, un baño o el automóvil estacionado; el radio de cobertura sustituye a la señalización física.</li>
+</ul>
+<p><b>Qué tendría que manejar el backend en cada caso.</b> El modelo actual (edificio con coordenadas tipadas, radio de cobertura, ficha y medios) es un punto de partida, pero cada escenario exige campos adicionales:</p>
+<table>
+<tr><th style="width:24%">Escenario</th><th style="width:38%">Datos nuevos necesarios</th><th style="width:38%">Implicación técnica</th></tr>
+<tr><td>Hospital</td><td>Servicio o especialidad por punto, horario de atención, nivel o piso, accesibilidad para silla de ruedas</td><td>Un edificio deja de ser la unidad mínima: hace falta jerarquía edificio &rarr; piso &rarr; punto.</td></tr>
+<tr><td>Aeropuerto</td><td>Sala, puerta, vuelo asociado, estado en tiempo real</td><td>Requiere datos vivos, no catálogo estático: introduciría WebSockets o sondeo periódico.</td></tr>
+<tr><td>Evento temporal</td><td>Vigencia del evento, patrocinadores, aforo por zona</td><td>Versionado del catálogo con fecha de expiración y limpieza automática en el cliente.</td></tr>
+<tr><td>Museo</td><td>Obra, autor, audio, idioma de la audioguía</td><td>Medios por punto con selección de idioma y precarga selectiva según cercanía.</td></tr>
+<tr><td>Industria</td><td>Riesgo por zona, EPP obligatorio, protocolo de evacuación</td><td>Mensajes críticos que deben mostrarse aunque el catálogo esté desactualizado.</td></tr>
+</table>
+
+<h1>4. Limitantes identificadas</h1>
+<p>Las limitantes que documentamos no son hipótesis: cada una se detectó ejecutando la aplicación en un teléfono real y se dejó registrada con su evidencia. La tabla siguiente resume el problema, lo que observamos y la solución aplicada o recomendada.</p>
+
+<h2>4.1. Limitaciones técnicas y de entorno</h2>
+<table>
+<tr><th style="width:22%">Limitante</th><th style="width:40%">Evidencia y efecto</th><th style="width:38%">Solución aplicada o recomendada</th></tr>
+<tr><td>Precisión del GPS en campus</td><td>El filtro acepta posiciones de hasta 30&nbsp;m de exactitud; entre edificios separados por 40&nbsp;m la distancia mostrada salta varios metros y la geocerca puede dispararse antes o después de tiempo.</td><td>Aplicado: filtro de calidad que descarta saltos y posiciones imprecisas, y visualización de la exactitud en el registro. Recomendado: exigir precisión de 10&nbsp;m y usar la mejor precisión del sistema, a costa de más batería y más tiempo de fijación.</td></tr>
+<tr><td>Interferencia y saltos del magnetómetro</td><td>Cerca de estructuras metálicas, motores o equipos el rumbo se desvía decenas de grados; sin filtro la aguja vibraba de forma inutilizable.</td><td>Aplicado: filtro pasa-bajas de primer orden con &alpha;&nbsp;=&nbsp;0.15 y detección de exactitud declarada mayor a 15&deg; para avisar que la brújula requiere calibración (dibujar un ocho en el aire).</td></tr>
+<tr><td>Declinación magnética</td><td>En Hermosillo el norte magnético está 7&ndash;8&deg; al este del norte geográfico. Ignorarlo desvía la aguja de forma perceptible en distancias de 60&nbsp;m o más.</td><td>Aplicado: declinación configurable y persistida, aplicada sobre la lectura cruda antes del filtro. Recomendado: cargarla automáticamente por fecha y coordenada.</td></tr>
+<tr><td>Terminal sin vector de rotación</td><td>El SM-A065M no soporta el sensor de rotación; la librería cae a acelerómetro y magnetómetro y reporta rumbo poco fiable de forma continua.</td><td>Aplicado: la app funciona y avisa del estado. Recomendado: validar en un equipo con giroscopio antes de publicar métricas de precisión.</td></tr>
+<tr><td>Alertas sonoras en Android</td><td>El aviso sonoro de la geocerca era inaudible porque la API usada no tiene efecto en Android. La vibración depende de que el usuario no la tenga desactivada en el sistema.</td><td>Aplicado: vibración ligera doble para llegada y vibración intensa para alerta. Recomendado: incluir un archivo de audio y una dependencia de reproducción, con interruptor en ajustes.</td></tr>
+<tr><td>Medios servidos por HTTP simple</td><td>Android 9 y posteriores bloquean tráfico en claro; las fotos y videos del servicio no cargarían.</td><td>Aplicado: permiso de tráfico en claro solo en la variante de depuración. Recomendado: que el servicio entregue HTTPS, que es el arreglo definitivo y no requiere cambios en la app.</td></tr>
+<tr><td>Almacenamiento de datos</td><td>El proyecto de referencia del curso guardaba el catálogo con un almacén cifrado. Nuestro catálogo es información pública de consulta y el cifrado añadía una dependencia y un costo de acceso por lectura.</td><td>Aplicado: almacén de clave-valor del propio sistema con una única escritura atómica por sincronización, lo que permite reemplazar el catálogo completo sin estados intermedios. Un dato sensible (credenciales) sí exigiría almacén cifrado.</td></tr>
+<tr><td>Límite de peticiones del servicio</td><td>El servicio responde 429 cuando se sincroniza muchas veces seguidas, por ejemplo al reabrir la app en pruebas.</td><td>Aplicado: comparación de marca de tiempo antes de descargar, un solo reintento con espera indicada por el servidor si no excede 2&nbsp;s y degradación a modo local sin bloquear la interfaz.</td></tr>
+<tr><td>Permisos de ubicación</td><td>Si el usuario niega el permiso, la pantalla de navegación queda sin datos y antes se percibía como un fallo de la app.</td><td>Aplicado: mensaje explícito que distingue permiso denegado, ubicación apagada y señal débil, con el directorio siempre disponible.</td></tr>
+<tr><td>Tamaño del catálogo</td><td>El payload completo con medios es pequeño hoy (unos pocos kilobytes de texto más las imágenes), pero crecería con fotos en alta resolución.</td><td>Recomendado: paginación o catálogo por zonas, y miniaturas en el servicio en lugar de imágenes completas en el directorio.</td></tr>
+<tr><td>Diagnóstico en campo</td><td>Sin registro interno era imposible distinguir un fallo de sensor de un APK desactualizado; se perdió una sesión completa de pruebas por esa causa.</td><td>Aplicado: registro de las últimas 40 lecturas visible en el panel de ajustes, con marca de tiempo y evento.</td></tr>
+</table>
+
+<h2>4.2. Cómo se resuelve cada limitante</h2>
+<p>La estrategia general fue separar lo que depende de nosotros de lo que no. Lo que depende de la app se resolvió en código: filtros, avisos explícitos, degradación a modo local, comparación de marcas de tiempo y registro de diagnóstico. Lo que depende del entorno se aisló y se documentó: precisión del receptor GPS, sensores del modelo de teléfono, declinación magnética y uso de HTTP simple por parte del servicio. Esa separación evita la trampa habitual de intentar corregir en el cliente un problema que pertenece al hardware o al servidor, y deja el sistema en un estado en el que cada mejora futura tiene un lugar claro donde implementarse.</p>
+
+<h1 class="pagebreak">5. Mapa de navegación e interfaces de usuario</h1>
+
+<h2>5.1. Flujo de pantallas en bloques</h2>
+<p>La aplicación se organiza en cinco bloques funcionales y dos modales. El flujo es intencionalmente corto: desde la bienvenida se llega a la navegación en un solo toque, porque el usuario suele abrir la app cuando ya está caminando.</p>
+<pre>
+[BLOQUE 1] BIENVENIDA
+   |-- &gt; "Explorar el campus" .......... (Modo B) --+
+   |-- &gt; "Ver directorio" .......................... |
+   |                                                |
+[BLOQUE 2] DIRECTORIO  &lt;--------------------+        |
+   |  búsqueda por nombre, código, área    |        |
+   |  tarjetas con foto y categoría        |        |
+   |-- &gt; seleccionar edificio --------&gt; [BLOQUE 3]  |
+   |                                       FICHA    |
+   |                                    |-- foto / video (modal)
+   |                                    |-- mapa isométrico
+   |                                    |-- "Ir a este edificio"
+   |                                        |
+   v                                        v
+[BLOQUE 4] NAVEGACIÓN  &lt;--------------------+
+   |  Modo A: aguja al acceso + distancia + cuadrante + aviso de llegada
+   |  Modo B: sin destino, evalúa geocercas y anuncia edificio cercano
+   |-- &gt; "Ver mapa" ............ [BLOQUE 5] MAPA LIBRE (OSM)
+   |-- &gt; "Ajustes de sensores"  [MODAL A] DECLINACIÓN / BRÚJULA / REGISTRO
+   |-- &gt; llegada (Modo A) ...... abre [BLOQUE 3] FICHA automáticamente
+   v
+ FIN
+</pre>
+<table>
+<tr><th style="width:22%">Bloque</th><th style="width:32%">Pantalla</th><th style="width:46%">Responsabilidad</th></tr>
+<tr><td>1. Entrada</td><td>Bienvenida</td><td>Presentar la app, disparar la sincronización del catálogo y ofrecer las dos intenciones de uso.</td></tr>
+<tr><td>2. Consulta</td><td>Directorio</td><td>Buscar y filtrar edificios; es el único bloque que funciona sin sensores.</td></tr>
+<tr><td>3. Información</td><td>Ficha de edificio</td><td>Mostrar horarios, dependencias, fotografía, video y huella isométrica; punto de partida del Modo A.</td></tr>
+<tr><td>4. Navegación</td><td>Navegación</td><td>Aguja, distancia, cuadrante, avisos de llegada y de proximidad; integra los dos modos.</td></tr>
+<tr><td>5. Complemento</td><td>Mapa libre</td><td>Vista alternativa con teselas de OpenStreetMap, útil para ubicarse en contexto.</td></tr>
+<tr><td>A. Diagnóstico</td><td>Modal de sensores</td><td>Calibrar declinación, conocer la exactitud de la brújula y leer el registro de lecturas.</td></tr>
+</table>
+
+<h2>5.2. Pantallas y asociación con el flujo</h2>
+
+<h3>Bloque 1 &mdash; Bienvenida</h3>
+<p><img src="file:///C:/proyectos_Flutter/uthmap/docs/screenshots/welcome.png" width="260"></p>
+<p class="caption">Figura 1. Pantalla de bienvenida (captura del build actual).</p>
+<p>Es la primera vista y la única que no depende de sensores ni de posición. Muestra el nombre del producto en Space Grotesk, la marca tipográfica monoespaciada y dos acciones: explorar el campus, que entra al Modo B, y ver el directorio, que abre el bloque 2. En segundo plano se dispara la sincronización del catálogo: si el servicio responde, el contenido se actualiza en silencio; si no hay red, se usa el catálogo incluido y aparece un aviso breve de modo sin conexión. Los elementos visuales clave son el logotipo, el par de acciones primaria y secundaria y el estado de sincronización.</p>
+
+<h3>Bloque 2 &mdash; Directorio</h3>
+<div class="pendbox">CAPTURA PENDIENTE: insertar aquí la imagen del directorio (lista de edificios con buscador activo). Archivo sugerido: <b>directorio.png</b>. Para insertarla en Word: Insertar &gt; Imágenes, o dejar el archivo en la misma carpeta que este documento y arrastrarlo.</div>
+<p>Corresponde al bloque de consulta y es la puerta de entrada al Modo A. Contiene el buscador (insensible a mayúsculas y acentos, de modo que &laquo;rectoria&raquo; encuentra &laquo;Rectoría&raquo;), las tarjetas de edificio con miniatura, código, nombre, categoría y etiquetas, y el estado vacío cuando la búsqueda no arroja resultados. Los elementos clave son el campo de búsqueda, la miniatura remota con caché y el indicador de categoría.</p>
+
+<h3>Bloque 3 &mdash; Ficha del edificio</h3>
+<div class="pendbox">CAPTURA PENDIENTE: insertar aquí la imagen de la ficha de un edificio (fotografía, horarios y dependencias visibles). Archivo sugerido: <b>ficha.png</b>.</div>
+<p>Es el destino natural del directorio y también la pantalla que se abre sola al llegar en Modo A. Presenta la fotografía del inmueble, nombre y código, descripción, horarios, dependencias, etiquetas y una huella isométrica derivada del perímetro. El botón principal inicia la navegación dirigida; si el servicio entrega una URL de video válida, aparece además el acceso al reproductor en una hoja inferior. Los elementos clave son la fotografía, la lista de dependencias, el mapa isométrico y el botón de ir al edificio.</p>
+
+<h3>Bloque 4 &mdash; Navegación</h3>
+<p><img src="file:///C:/proyectos_Flutter/uthmap/docs/screenshots/nav_compact.png" width="250">
+<img src="file:///C:/proyectos_Flutter/uthmap/docs/screenshots/nav_wide.png" width="330"></p>
+<p class="caption">Figura 2. Navegación en variante compacta y amplia (capturas del build actual).</p>
+<p>Es el corazón de la aplicación y donde conviven los dos modos. La aguja central traduce el rumbo relativo; sobre ella se muestran el destino activo, la distancia en metros y la frase de cuadrante. En la variante compacta el panel inferior se contrae para dejar espacio a la aguja y a la distancia, mientras que en la amplia despliega el detalle del destino y las acciones. Los elementos visuales clave son la aguja con su corona graduada, la distancia en metros, la etiqueta de cuadrante y el botón de mapa. En Modo B la misma pantalla cambia de mensaje: no hay destino, y el bloque informa del edificio cercano cuando se entra en su radio de cobertura.</p>
+
+<h3>Bloque 5 &mdash; Mapa libre (OpenStreetMap)</h3>
+<div class="pendbox">CAPTURA PENDIENTE: insertar aquí la imagen de la vista de mapa con el marcador del usuario y el marcador del edificio. Archivo sugerido: <b>mapa_osm.png</b>.</div>
+<p>Vista complementaria, no sustitutiva. Dibuja teselas libres de OpenStreetMap, un marcador circular del usuario que rota según el rumbo, un marcador por cada edificio con acceso navegable (resaltado el destino activo) y una línea del usuario al destino. Los elementos clave son el marcador orientado, la línea al destino y la atribución visible a OpenStreetMap. Se advierte que la precisión aparente del marcador depende del GPS y no del mapa.</p>
+
+<h3>Modal A &mdash; Ajustes de sensores</h3>
+<div class="pendbox">CAPTURA PENDIENTE: insertar aquí la imagen del panel de ajustes de sensores con la línea de exactitud de la brújula. Archivo sugerido: <b>sensores.png</b>.</div>
+<p>Modal de diagnóstico pensado para pruebas de campo. Permite ajustar la declinación magnética en pasos de un grado entre &minus;30&deg; y 30&deg; (valor persistido entre sesiones), muestra la exactitud declarada por la brújula con aviso cuando supera 15&deg; y abre una hoja con las últimas 40 lecturas en tipografía monoespaciada, con formato hora, evento y dato. No introduce colores ni iconos nuevos: reutiliza el modal ya existente del sistema de diseño.</p>
+
+<h1 class="pagebreak">6. Funcionalidades sobresalientes (código y explicación)</h1>
+<p>Los fragmentos que siguen son código real del repositorio, no ejemplos didácticos. Se indica el archivo de origen en cada caso y se conservan tal cual, incluidos nombres y comentarios.</p>
+
+<h2>6.1. Almacenamiento local de lugares</h2>
+<p>La clase responsable es <code>CatalogRepository</code>, en <code>lib/data/catalog_repository.dart</code>. Se eligió un almacén de clave-valor del sistema (<code>shared_preferences</code>) en lugar de un almacén cifrado porque el catálogo es información pública de consulta y el cifrado solo habría añadido costo de acceso y una dependencia. La decisión consciente fue: una sola clave para el catálogo completo, de modo que el reemplazo sea una única escritura atómica y no exista un estado intermedio con medio catálogo viejo y medio nuevo.</p>
+<pre>
+class CatalogRepository {
+  CatalogRepository({CampusApi? api}) : _api = api ?? CampusApi();
+
+  static const String catalogKey = 'uthmap.catalog.v1';
+  static const String syncedAtKey = 'uthmap.syncedAt.v1';
+
+  /// Payload crudo de `/sincronizar_v2` (D-15). Una sola clave: el reemplazo
+  /// del catálogo completo es un único `setString`.
+  static const String catalogV2Key = 'uthmap.catalogV2.v1';
+  static const String assetPath = 'assets/data/edificios.json';
+
+  final CampusApi _api;
+  Catalog? _memoryCatalog;
+
+  /// Catálogo local: primero el payload v2, después el legacy; nunca lanza.
+  Future&lt;Catalog?&gt; loadLocal() async {
+    final cached = _memoryCatalog;
+    if (cached != null) return cached;
+
+    final prefs = await SharedPreferences.getInstance();
+
+    final stored = _decodeStoredV2(prefs.getString(catalogV2Key));
+    if (stored != null) {
+      try {
+        final catalog = catalogFromSincronizarV2(stored.payload);
+        _memoryCatalog = catalog;
+        return catalog;
+      } catch (_) {
+        // Payload corrupto: se intenta el catálogo legacy.
+      }
+    }
+
+    final raw = prefs.getString(catalogKey);
+    if (raw == null || raw.isEmpty) return null;
+
+    try {
+      final catalog = Catalog.fromJson(jsonDecode(raw) as Map&lt;String, dynamic&gt;);
+      _memoryCatalog = catalog;
+      return catalog;
+    } catch (_) {
+      await prefs.remove(catalogKey);
+      return null;
+    }
+  }
+
+  /// Persiste la envoltura cruda en una sola escritura (reemplazo atómico).
+  Future&lt;DateTime&gt; _saveV2(Map&lt;String, dynamic&gt; payload) async {
+    final savedAt = DateTime.now();
+    final apiTimestamp = payload['ultima_actualizacion'];
+    final stored = &lt;String, dynamic&gt;{
+      'saved_at': savedAt.toIso8601String(),
+      'api_timestamp': apiTimestamp is String ? apiTimestamp : null,
+      'payload': payload,
+    };
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(catalogV2Key, jsonEncode(stored));
+    return savedAt;
+  }
+
+  _StoredCatalog? _decodeStoredV2(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map&lt;String, dynamic&gt;) return null;
+
+      final payload = decoded['payload'];
+      if (payload is! Map&lt;String, dynamic&gt;) return null;
+
+      final savedAt = decoded['saved_at'];
+      final apiTimestamp = decoded['api_timestamp'];
+      return _StoredCatalog(
+        payload: payload,
+        apiTimestamp: apiTimestamp is String ? apiTimestamp : null,
+        savedAt: savedAt is String ? DateTime.tryParse(savedAt) : null,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+</pre>
+<p class="small">Extracto de <code>lib/data/catalog_repository.dart</code> (clase completa de 229 líneas en el repositorio).</p>
+
+<h4>Cómo funciona y cómo está estructurada la información</h4>
+<p>El repositorio guarda una <b>envoltura</b> con tres campos, no el catálogo ya convertido a objetos. Esa decisión es la clave del diseño: al persistir el payload crudo del servicio, el analizador puede cambiar sin invalidar los datos ya descargados, y la auditoría en campo puede leer exactamente lo que el servidor envió. La estructura almacenada es la siguiente:</p>
+<pre>
+uthmap.catalogV2.v1  -&gt;  {
+  "saved_at":      "2026-11-24T18:32:10.441",   // cuándo se guardó en el dispositivo
+  "api_timestamp": "2026-11-24 12:00:00",       // marca de tiempo del servidor
+  "payload":       { ... }                      // respuesta íntegra de /sincronizar_v2
+}
+</pre>
+<p>La marca de tiempo del servidor es el mecanismo que evita descargas innecesarias: al arrancar se consulta únicamente la marca de actualización y, si coincide con la guardada, no se descarga el catálogo. El campo <code>saved_at</code> sirve para mostrar al usuario la antigüedad de la información.</p>
+<p>Los métodos disponibles son: <code>loadLocal()</code>, que devuelve el catálogo guardado y nunca lanza (si el JSON está corrupto intenta el formato anterior y, como último recurso, devuelve nulo); <code>loadBundled()</code>, que lee el catálogo incluido en los assets de la aplicación; <code>syncRemote()</code>, que sincroniza y devuelve un resultado tipado con tres desenlaces posibles (actualizado, sin cambios, sin conexión) sin propagar excepciones; <code>syncedAt()</code>, que informa cuándo se guardó por última vez; y <code>clearLocal()</code>, que borra las tres claves.</p>
+<p>Un detalle importante: la lectura usa una <b>caché en memoria</b>. La primera consulta toca el disco, las siguientes devuelven el objeto ya construido, lo que evita analizar el JSON en cada reconstrucción de la interfaz. El catálogo se modela en <code>lib/data/models.dart</code> con la jerarquía <code>Catalog</code> &rarr; <code>Building</code> &rarr; <code>BuildingCoordinate</code>, donde cada coordenada tiene un tipo (entrada principal, entrada secundaria o perímetro) y cada edificio un radio de cobertura, dependencias, horarios y medios.</p>
+
+<h2>6.2. Acceso al GPS del dispositivo</h2>
+<p>La librería es <code>geolocator</code> en su versión 14. Se eligió por soporte maduro de permisos en Android, por exponer un flujo continuo de posiciones con filtro de distancia y por distinguir entre servicio apagado, permiso denegado y permiso denegado permanentemente. El código vive en <code>lib/state/navigation_controller.dart</code>.</p>
+<pre>
+Future&lt;void&gt; setRealSensors(bool enabled) async {
+  // ... reinicio de estado y cancelación de flujos previos ...
+
+  try {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _realGpsStatus = SensorStatus.disabled;
+      _log.add('permiso', SensorStatus.disabled.name);
+      _notify();
+      return;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      _realGpsStatus = SensorStatus.denied;
+      _log.add('permiso', SensorStatus.denied.name);
+      _notify();
+      return;
+    }
+
+    _log.add('permiso', permission.name);
+    _listenPosition();
+    _realGpsStatus = SensorStatus.ok;
+    _notify();
+  } catch (_) {
+    _realGpsStatus = SensorStatus.denied;
+    _log.add('permiso', SensorStatus.denied.name);
+    _notify();
+  }
+}
+
+void _listenPosition() {
+  _positionSub =
+      Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 2,
+        ),
+      ).listen(
+        _onRealPosition,
+        onError: (_) {
+          _realGpsStatus = SensorStatus.noSignal;
+          _notify();
+        },
+      );
+}
+
+void _onRealPosition(Position position) {
+  _ingestFix(
+    lat: position.latitude,
+    lng: position.longitude,
+    accuracyM: position.accuracy,
+    timestamp: position.timestamp,
+  );
+}
+</pre>
+<p class="small">Extracto de <code>lib/state/navigation_controller.dart</code>.</p>
+<p><b>Cómo funciona.</b> El proceso tiene tres pasos deliberadamente separados. Primero se comprueba si el servicio de ubicación del sistema está encendido: si está apagado no tiene sentido pedir permiso, y el usuario recibe un mensaje que distingue ese caso del de un permiso negado. Segundo se consulta el permiso actual y solo se solicita si está denegado, evitando el diálogo repetido en cada apertura. Tercero se suscribe un flujo de posiciones con precisión alta y un filtro de distancia de 2&nbsp;m, que impide recibir decenas de lecturas idénticas por segundo cuando el usuario está quieto.</p>
+<p>Cada lectura no se aplica directamente al estado. Pasa por un único punto de entrada, <code>_ingestFix</code>, que aplica un filtro de calidad: descarta posiciones con exactitud mayor a 30&nbsp;m, lecturas repetidas y saltos incompatibles con la velocidad de un peatón. Solo si la posición se acepta se actualizan latitud, longitud y exactitud, y a partir de ahí se evalúa la llegada (Modo A) o la geocerca (Modo B). Se necesitan <b>tres rechazos consecutivos</b> para declarar señal débil, con lo que un dato malo aislado no rompe la navegación. Todos los eventos quedan en el registro de diagnóstico.</p>
+
+<h2>6.3. Cálculo de distancia entre dos coordenadas GPS</h2>
+<p>La fórmula es Haversine con radio terrestre medio de 6&nbsp;371&nbsp;000&nbsp;m, implementada en <code>lib/core/geo.dart</code> como función pura: no importa Flutter, no depende de plugins y por tanto se prueba con vectores numéricos calculados a mano.</p>
+<pre>
+/// Radio medio terrestre exigido por el enunciado (Nota 3).
+const double earthRadiusM = 6371000;
+
+double toRadians(double degrees) =&gt; degrees * math.pi / 180;
+
+double toDegrees(double radians) =&gt; radians * 180 / math.pi;
+
+/// Distancia geodésica en línea recta sobre la esfera terrestre.
+double haversineM(double lat1, double lon1, double lat2, double lon2) {
+  final phi1 = toRadians(lat1);
+  final phi2 = toRadians(lat2);
+  final deltaPhi = toRadians(lat2 - lat1);
+  final deltaLambda = toRadians(lon2 - lon1);
+  final a =
+      math.pow(math.sin(deltaPhi / 2), 2) +
+      math.cos(phi1) * math.cos(phi2) * math.pow(math.sin(deltaLambda / 2), 2);
+  return 2 * earthRadiusM * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+}
+</pre>
+<p class="small">Extracto de <code>lib/core/geo.dart</code>.</p>
+<p><b>Parámetros y valor de retorno.</b> Recibe cuatro números: latitud y longitud del primer punto y latitud y longitud del segundo, en grados decimales. Devuelve la distancia en metros. No usa la diferencia de coordenadas directamente porque un grado de longitud no mide lo mismo en el ecuador que en Hermosillo (a 29&deg; de latitud un grado de longitud equivale a unos 97&nbsp;400&nbsp;m frente a 111&nbsp;320&nbsp;m en el ecuador).</p>
+<p><b>Cómo funciona.</b> La fórmula convierte los grados a radianes con <code>toRadians</code>, porque las funciones trigonométricas de <code>dart:math</code> trabajan en radianes. Después calcula el término <code>a</code>, que combina la diferencia de latitud y la diferencia de longitud ponderada por el coseno de las latitudes, y aplica la arcotangente de dos argumentos en lugar del arcoseno: <code>atan2(sqrt(a), sqrt(1-a))</code> es numéricamente estable incluso para distancias muy pequeñas, donde el arcoseno pierde precisión. Finalmente multiplica el ángulo central por el radio terrestre. Se eligió Haversine frente a la aproximación plana porque el error de esta última crece con la distancia, y frente a fórmulas elipsoidales como Vincenty porque su precisión extra (milímetros en distancias de campus) no aporta nada frente al error del receptor GPS, que se mide en metros.</p>
+<p>La función se verificó con vectores calculados a mano y con casos límite: distancia cero entre puntos idénticos, simetría al invertir el orden de los argumentos, puntos separados por un grado de latitud (que deben dar aproximadamente 111&nbsp;320&nbsp;m) y puntos que cruzan el meridiano 180. El mismo archivo contiene además la proyección a metros locales respecto al origen del catálogo y su inverso, que permiten dibujar el mapa isométrico sin distorsión.</p>
+
+<h2>6.4. Cálculo de orientación y dirección geográfica</h2>
+<p>La orientación se compone de dos piezas: el <b>rumbo al destino</b>, que es geometría pura y no depende de sensores, y el <b>rumbo del usuario</b>, que viene del magnetómetro y requiere filtrado. La aguja es la resta de ambas. En <code>lib/core/geo.dart</code>:</p>
+<pre>
+/// Normaliza a [0, 360). El módulo de Dart puede devolver negativos.
+double normalizeDegrees(double value) =&gt; ((value % 360) + 360) % 360;
+
+/// Rumbo inicial (azimut geodésico) de un punto a otro, en [0, 360).
+double initialBearingDeg(double lat1, double lon1, double lat2, double lon2) {
+  final phi1 = toRadians(lat1);
+  final phi2 = toRadians(lat2);
+  final deltaLambda = toRadians(lon2 - lon1);
+  final y = math.sin(deltaLambda) * math.cos(phi2);
+  final x =
+      math.cos(phi1) * math.sin(phi2) -
+      math.sin(phi1) * math.cos(phi2) * math.cos(deltaLambda);
+  return normalizeDegrees(toDegrees(math.atan2(y, x)));
+}
+
+/// Ángulo de giro visual de la aguja (Nota 5).
+double needleAngleDeg(double bearingDeg, double headingDeg) =&gt;
+    normalizeDegrees(bearingDeg - headingDeg);
+
+/// Diferencia angular más corta, en (-180, 180].
+double shortestDeltaDeg(double fromDeg, double toDeg) {
+  final delta = normalizeDegrees(toDeg - fromDeg);
+  return delta &gt; 180 ? delta - 360 : delta;
+}
+
+/// Filtro pasa-bajas de primer orden para el magnetómetro.
+/// y += alpha * shortestDelta(x, y), resolviendo el paso 359 -&gt; 0.
+class LowPassAngle {
+  LowPassAngle(this.alpha, [double? initial]) : _value = initial;
+
+  final double alpha;
+  double? _value;
+
+  bool get hasValue =&gt; _value != null;
+
+  double get value =&gt; _value ?? 0;
+
+  double filter(double sample) {
+    final current = _value;
+    if (current == null) {
+      _value = normalizeDegrees(sample);
+      return _value!;
+    }
+    _value = normalizeDegrees(
+      current + alpha * shortestDeltaDeg(current, sample),
+    );
+    return _value!;
+  }
+
+  void reset(double value) =&gt; _value = normalizeDegrees(value);
+}
+</pre>
+<p class="small">Extracto de <code>lib/core/geo.dart</code>.</p>
+<p><b>Qué datos requiere.</b> El rumbo al destino solo necesita dos pares de coordenadas. Se calcula con la fórmula del azimut inicial: la componente <code>y</code> se obtiene del seno de la diferencia de longitud multiplicado por el coseno de la latitud del destino, y la componente <code>x</code> del coseno de la latitud de origen por el seno de la del destino, menos el producto correspondiente. La arcotangente de dos argumentos devuelve el ángulo en el rango correcto sin necesidad de corregir cuadrantes a mano, algo que sí hay que hacer con el arcoseno.</p>
+<p><b>Cómo combina sensores y ángulos.</b> El magnetómetro entrega el rumbo del dispositivo respecto al norte magnético. Antes de usarlo se le aplica la declinación magnética (que en Hermosillo es de 7&ndash;8&deg; este), porque el rumbo al destino está referido al norte geográfico y mezclar ambas referencias desvía la aguja de forma visible. Después se filtra: el valor filtrado avanza solo una fracción (&alpha;&nbsp;=&nbsp;0.15) hacia la nueva lectura, lo que suaviza el ruido del sensor sin retrasar demasiado el giro. El ángulo final de la aguja es el rumbo menos el rumbo del usuario, y de ahí se deriva el cuadrante: de 315&deg; a 45&deg; es &laquo;al frente&raquo;, de 45&deg; a 135&deg; &laquo;a tu derecha&raquo;, de 135&deg; a 225&deg; &laquo;a tus espaldas&raquo; y el resto &laquo;a tu izquierda&raquo;.</p>
+<p><b>El paso de 360&deg; a 0&deg;.</b> Es el error clásico de este cálculo. Restar 350&deg; de 2&deg; da &minus;348&deg;, que interpretado ingenuamente haría girar la aguja casi una vuelta completa en sentido contrario. La solución es doble: <code>normalizeDegrees</code> lleva cualquier resultado al intervalo [0,&nbsp;360), y <code>shortestDeltaDeg</code> convierte la diferencia en el giro más corto, en el intervalo (&minus;180,&nbsp;180]. El filtro usa esta última para promediar correctamente entre 359&deg; y 1&deg; (el promedio correcto es 0&deg;, no 180&deg;).</p>
+<p><b>Arranque limpio.</b> El prototipo simulado arrancaba con un rumbo sembrado de 278&deg;, útil para la demostración pero desastroso con sensores reales: la aguja tardaba decenas de muestras en converger y se leía como &laquo;la brújula no gira&raquo;. La corrección fue que la primera lectura real del magnetómetro fije el rumbo directamente y reinicie el filtro, dejando además una entrada de arranque en el registro:</p>
+<pre>
+void _ingestCompass({required double? heading, double? accuracy}) {
+  // ... clasificación de la exactitud declarada por el sensor ...
+
+  _rawCompassDeg = normalizeDegrees(heading);
+  _rawHeading = applyDeclinationDeg(_rawCompassDeg, _declinationDeg);
+  if (_compassSeedPending) {
+    // Arranque limpio: la primera lectura real fija el rumbo sin mezclarse
+    // con el 278° de la demo.
+    _compassSeedPending = false;
+    _filter.reset(_rawHeading);
+    _heading = _rawHeading;
+    _log.add('brújula', 'arranque ${_heading.toStringAsFixed(0)}°');
+  } else {
+    _heading = _filter.filter(_rawHeading);
+  }
+  _notify();
+}
+</pre>
+<p class="small">Extracto de <code>lib/state/navigation_controller.dart</code>.</p>
+
+<h2>6.5. Detección de rango y proximidad a una coordenada GPS</h2>
+<p>La lógica está separada en dos funciones puras, en <code>lib/core/geofence.dart</code>, para que el cálculo pueda probarse sin sensores ni interfaz:</p>
+<pre>
+/// Radio de llegada en Modo A: nunca mayor que la cobertura del edificio.
+double arrivalRadiusM(double coverageRadiusM, {double arrivalDefaultM = 15}) =&gt;
+    coverageRadiusM &lt; arrivalDefaultM ? coverageRadiusM : arrivalDefaultM;
+
+/// Geocerca con histéresis: se entra con distancia &lt;= radio y se sale con
+/// distancia &gt; radio + 5.
+bool geofenceInside({
+  required double distanceM,
+  required double radiusM,
+  required bool wasInside,
+}) {
+  return distanceM &lt;= (wasInside ? radiusM + 5 : radiusM);
+}
+</pre>
+<p class="small">Extracto de <code>lib/core/geofence.dart</code>, y su consumo en <code>lib/state/navigation_controller.dart</code>:</p>
+<pre>
+void _evaluateGeofence() {
+  if (!gpsUsable) {
+    _nearby = null;
+    return;
+  }
+
+  final active = _nearby;
+  if (active != null) {
+    final distance = nearestDistanceTo(active);
+    if (distance != null &amp;&amp;
+        geofenceInside(
+          distanceM: distance,
+          radiusM: active.coverageRadiusM,
+          wasInside: true,
+        )) {
+      return;
+    }
+    _nearby = null;
+  }
+
+  final nearest = _nearestBuilding();
+  if (nearest == null) return;
+  if (nearest.point.distanceM &lt;= nearest.building.coverageRadiusM) {
+    _nearby = nearest.building;
+    _alert();
+  }
+}
+</pre>
+<p><b>Qué valor evalúa.</b> Hay dos radios distintos y la diferencia es funcional. El <b>radio de cobertura</b> del edificio (20&nbsp;m por omisión cuando el servicio no lo especifica) define el Modo B: estar dentro significa &laquo;este edificio está aquí al lado&raquo;. El <b>radio de llegada</b> del Modo A es el mínimo entre 15&nbsp;m y el radio de cobertura, de modo que un edificio con cobertura pequeña no se considere alcanzado desde fuera de su propia geocerca.</p>
+<p><b>Cómo funciona.</b> La distancia se recalcula con Haversine contra la coordenada más cercana del edificio, no contra su centro: en Modo A se evalúan primero los accesos y solo si no hay ninguno se usan los puntos de perímetro; en Modo B se evalúan todas las coordenadas, incluido el perímetro. Cuando hay un edificio activo, la comprobación usa histéresis: se entra con distancia menor o igual al radio y se sale solo si se supera el radio más 5&nbsp;m. Sin esa banda muerta, un usuario parado justo en el borde activaría y desactivaría la geocerca en cada lectura de GPS, con vibraciones y avisos repetidos.</p>
+<p><b>Qué ocurre al entrar en el rango.</b> En Modo B, el edificio pasa a ser el &laquo;edificio cercano&raquo; del estado, la interfaz lo anuncia y se dispara la vibración de alerta; el aviso se emite una sola vez por entrada, no en cada lectura. En Modo A, al cruzar el radio de llegada se marca el estado como llegado, se detiene el avance simulado, se emite el doble aviso háptico ligero y se abre la ficha del edificio mediante una devolución de llamada que la pantalla de navegación escucha. Si la posición no es aceptable (señal débil o permiso negado) la geocerca se pausa en lugar de evaluarse con datos basura.</p>
+
+<h2>6.6. Uso e integración de mapas</h2>
+<p>Sí se aplicó, como complemento. La vista principal sigue siendo la aguja; el mapa existe para responder otra pregunta: &laquo;¿dónde estoy en el campus?&raquo;. Se usó <code>flutter_map</code> 8.3.2 con <code>latlong2</code>, ambos de código abierto y sin clave de API, con teselas de OpenStreetMap. No se usó ningún SDK de mapas de pago: la licencia y el costo eran incompatibles con un proyecto académico distribuible.</p>
+<pre>
+return FlutterMap(
+  mapController: _mapController,
+  options: MapOptions(
+    initialCenter: user,
+    initialZoom: 17.4,
+    minZoom: 14,
+    maxZoom: 19,
+    backgroundColor: AppColors.canvas,
+    interactionOptions: const InteractionOptions(
+      flags: InteractiveFlag.all &amp; ~InteractiveFlag.rotate,
+    ),
+    onMapReady: () {
+      _ready = true;
+      _lastLat = controller.latitude;
+      _lastLng = controller.longitude;
+    },
+  ),
+  children: [
+    TileLayer(
+      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      userAgentPackageName: 'uthmap.prototype',
+      maxNativeZoom: 19,
+    ),
+    if (target != null)
+      PolylineLayer(
+        polylines: [
+          Polyline(
+            points: [user, LatLng(target.lat, target.lng)],
+            color: AppColors.accent,
+            strokeWidth: 3,
+            borderColor: Colors.white,
+            borderStrokeWidth: 5,
+          ),
+        ],
+      ),
+    MarkerLayer(
+      markers: [
+        ..._buildingMarkers(controller),
+        Marker(
+          point: user,
+          width: 44,
+          height: 44,
+          child: _UserMarker(headingDeg: controller.heading),
+        ),
+      ],
+    ),
+  ],
+);
+</pre>
+<p class="small">Extracto de <code>lib/ui/widgets/osm_map_view.dart</code>.</p>
+<p><b>Qué datos necesita para mostrar la ubicación.</b> Solo tres cosas del estado de navegación: latitud, longitud y rumbo del usuario, más el punto del destino cuando existe. Con eso se construye el centro inicial del mapa, el marcador del usuario &mdash;que es un círculo blanco con borde azul y un icono de navegación rotado según el rumbo&mdash; y la línea que une al usuario con el acceso del destino. Los marcadores de edificio se generan recorriendo el catálogo y omitiendo los inmuebles sin acceso navegable, que es exactamente la misma regla que usa la aguja: coherente por construcción.</p>
+<p><b>Cómo se mantiene el seguimiento.</b> La vista escucha los cambios del controlador y mueve la cámara solo cuando la posición cambió de forma significativa (comparación con tolerancia de una millonésima de grado), evitando reconstrucciones y saltos innecesarios. Mientras el usuario desplaza el mapa con el dedo, la rotación está deshabilitada a propósito: rotar el mapa y rotar la aguja al mismo tiempo confunde, y la aguja ya comunica la orientación.</p>
+<div class="nota"><b>Limitación declarada.</b> Las teselas son una descarga de red: a diferencia del catálogo y de las fotografías, no se almacenan de forma permanente, así que esta vista requiere conexión. Por eso la aguja &mdash;que funciona con GPS, brújula y catálogo local&mdash; es la vista principal, y el mapa es un complemento que se avisa como tal. La atribución a OpenStreetMap se muestra en un diálogo accesible desde la propia vista, conforme a la licencia ODbL.</div>
+
+<h1 class="pagebreak">Anexo A. Estructura del proyecto y verificación</h1>
+<p>Organización del código, con la responsabilidad de cada carpeta:</p>
+<pre>
+lib/
+  core/      funciones puras: geodesia, geocercas, calidad de sensores (sin Flutter)
+  data/      modelos, cliente HTTP, repositorio de catálogo, caché de medios, UUID
+  state/     controlador de navegación (sensores, modos, avisos, registro)
+  ui/        pantallas (bienvenida, directorio, ficha, navegación) y componentes
+  app.dart   composición, tema y ciclo de vida de los sensores
+test/        pruebas unitarias y de widgets (128 en total)
+assets/      catálogo incluido, imágenes y tipografías
+docs/        especificaciones, contrato de API, algoritmos y tablero de tareas
+</pre>
+<p>Comandos de verificación usados antes de cada entrega:</p>
+<pre>
+flutter pub get
+dart format .
+flutter analyze      <- debe terminar sin advertencias
+flutter test         <- 128 pruebas, todas en verde
+flutter run -d &lt;dispositivo Android&gt;
+</pre>
+<p>Cobertura de la batería de pruebas por área: geodesia y Haversine con vectores manuales; rumbo, aguja y normalización de ángulos; filtro de calidad de posiciones; geocercas con histéresis; analizador del payload real con sus invariantes (accesos, origen, radios); cliente HTTP con límite de peticiones y tiempos de espera; repositorio de catálogo y sincronización; caché de medios y precarga de videos; y comportamiento de los widgets en pantallas pequeñas.</p>
+
+<h1 class="pagebreak">Nota para el equipo (borrar antes de entregar)</h1>
+<div class="pendbox">
+<p style="margin-bottom:6pt"><b>Este documento se generó a partir del código real del repositorio y de los documentos de especificación.</b> Todo lo que aparece en rojo es un dato que solo el equipo conoce y que no se inventó a propósito. Antes de entregar hay que resolverlos:</p>
+<ol style="margin-bottom:6pt">
+<li>Portada: integrantes con matrícula, nombre del profesor y URL del repositorio en GitLab.</li>
+<li>1.2.1: quién creó el proyecto de Flutter, quién creó el repositorio y quién lo vinculó y gestionó.</li>
+<li>1.2.2: quién investigó GPS y permisos, quién Haversine y rumbo, quién magnetómetro y filtro, quién almacenamiento y sincronización, y quién la interfaz.</li>
+<li>1.2.3: en cuántas computadoras se desarrolló, quién tenía el entorno principal y cómo participaron los demás.</li>
+<li>1.2.4: qué parte domina cada integrante para explicarla en vivo.</li>
+<li>5.2: faltan cuatro capturas (directorio, ficha, mapa y panel de sensores). Se marcaron con recuadros de borde punteado.</li>
+</ol>
+<p style="margin-bottom:0"><b>Dos puntos que conviene defender en la exposición:</b> (1) no se usó almacén cifrado como en el proyecto de referencia porque el catálogo es público; si se pidiera explícitamente, el cambio es de una línea de dependencia y una justificación de costo. (2) La app funciona sin red por diseño, y el mapa de OpenStreetMap se declara como complemento que sí requiere conexión, en lugar de prometer algo que no cumple.</p>
+</div>
+</body>
+</html>

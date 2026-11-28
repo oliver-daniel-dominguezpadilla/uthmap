@@ -3,9 +3,10 @@
 Protocolo de la sesión de campo que cierra las puertas G5 y el pendiente T07. Nada de esto se puede
 cerrar en escritorio: exige Android físico (G5σ exige giroscopio, ver D-36) y salida al campus.
 
-**Estado 2026-11-24:** T17 corregida (arranque de brújula y háptico de llegada, pendiente de
-confirmar en dispositivo). Sigue **bloqueado** por T15 (`Ver mapa OSM` → `Bad state: No element`).
-T16 (imprecisión de GPS) es observación de campo: se anota el `precisión N m` de cada bloque.
+**Estado 2026-11-24 (cierre del día):** T15 **cerrada** (era un APK anterior a T13). T16 es observación de
+campo: se anota el `precisión N m` de cada bloque (D-39). T17 **falló la validación en dispositivo**
+(la aguja no gira, la llegada no avisa) → abierta como T18 junto al hallazgo D-41: `SystemSound.alert`
+no hace nada en Android. La brújula y los avisos deben reprobarse aquí antes de dar G5.
 
 ## 1. Preflight (5 min, en escritorio)
 1. `flutter analyze` sin warnings y `flutter test` verde. Si no, no se sale.
@@ -17,6 +18,11 @@ T16 (imprecisión de GPS) es observación de campo: se anota el `precisión N m`
 5. `adb logcat -c` justo antes de empezar, para que el volcado no arrastre ruido.
 6. Panel de sensores → toggle **Real**. Confirmar que dice `GPS activo · precisión N m` y que
    `Ver log` muestra `sensores on` y `permiso whileInUse`.
+7. **Procedencia del build** (blinda contra el falso positivo de T15, que era un APK anterior):
+   anotar `git rev-parse --short HEAD`, que `git status --short` esté vacío y el `version` de
+   `pubspec.yaml`. Si el teléfono ya tenía la app de una sesión anterior, desinstalarla
+   (`adb uninstall com.example.uthmap`) antes de `flutter run`. El commit anotado va en el archivo
+   de evidencia; un bloque sin commit no cuenta como evidencia.
 
 ## 2. Captura de evidencia (obligatoria, una por bloque)
 - `adb logcat -d > docs/campo-<bloque>-<fecha>.txt` (no se commitea; se cita en el resumen).
@@ -24,14 +30,19 @@ T16 (imprecisión de GPS) es observación de campo: se anota el `precisión N m`
 - Capturas: solo si hay desviación visual (se comparan con `docs/screenshots/`).
 
 ## 3. G5σ — brújula en reposo (solo terminal con giroscopio)
-Criterio de aceptación **σ < 5°**, medido así (es lo que la app permite hoy; ver §7):
+Criterio de aceptación **σ < 5°**, medido así:
 1. Teléfono plano sobre superficie nivelada, lejos de metal y de imanes. Sensores en **Real**.
-2. Anotar `Brújula ±X°` cada 5 s durante **60 s** (12 lecturas).
-3. **Pasa** si las 12 lecturas son ≤ 5° y el estado nunca pasa a `uncalibrated` (el umbral del código
-   es `> 15°`, `navigation_controller.dart`).
+2. Cada 5 s durante **60 s** (12 lecturas), anotar los dos números que el panel ya muestra en modo
+   Real: `Orientación N°` (es `rawHeading`: lectura cruda + declinación, **antes** del pasa-bajas) y
+   `Brújula ±X°` (exactitud que reporta el sensor).
+3. **σ** = desviación típica de las 12 lecturas de `Orientación`. Si el rango cruza 359→0, sumar 360
+   a las lecturas menores de 180 antes de promediar y restar 360 al final. **Pasa si σ ≤ 5°** y el
+   estado nunca pasa a `uncalibrated` (umbral del código: exactitud `> 15°`,
+   `navigation_controller.dart`).
 4. **Pasa además** si la aguja, en esos 60 s, no se aparta más de ±5° de su posición media en la
-   pantalla (3 capturas espaciadas 20 s superpuestas).
-5. **Falla** si aparece `Brújula sin calibrar` de forma continua (caso SM-A065M, D-36) o si X > 5°
+   pantalla (3 capturas espaciadas 20 s superpuestas). La aguja usa el rumbo **filtrado**
+   (`_heading`), no el `Orientación` del panel: los dos criterios son distintos a propósito.
+5. **Falla** si aparece `Brújula sin calibrar` de forma continua (caso SM-A065M, D-36) o si σ > 5°
    sostenido: se reporta y no se toca el código de sensores sin GD.
 
 ## 4. G5b — campus (Modo A y Modo B)
@@ -53,7 +64,8 @@ Modo B (sin destino), caminando:
 
 ## 5. T07 — extras (video, OSM, filtro α)
 1. **OSM**: `Ver mapa OSM` abre sin excepción, descarga teselas, marcador de usuario y de edificios,
-   polyline al destino; al caminar, la cámara sigue al usuario. *Hoy falla por T15.*
+   polyline al destino; al caminar, la cámara sigue al usuario. *Verificado el 2026-11-24 con el
+   build actual; la pantalla roja era un APK anterior a T13.*
 2. **Video**: con el payload actual `url_video` es `null` en los 5 edificios (`docs/01`), así que lo
    verificable es el camino de degradación: la ficha no rompe y la hoja muestra su estado de error /
    "abrir enlace". La reproducción remota **no se puede validar** hasta que el backend publique media.
@@ -64,17 +76,25 @@ Modo B (sin destino), caminando:
 ## 6. Plantilla de reporte de campo
 | Bloque | Criterio | Resultado | Evidencia |
 |---|---|---|---|
-| G5σ | `±X°` ≤ 5° y aguja estable | | `campo-g5sigma-<fecha>.txt` |
+| G5σ | σ(`Orientación`) ≤ 5° y aguja estable | | `campo-g5sigma-<fecha>.txt` |
 | G5b-A | aguja, metros, llegada única | | |
 | G5b-B | geocerca única + offline | | |
 | T07 | OSM, video (degradación), α | | |
 
 ## 7. Limitaciones que no se pueden medir hoy
-- **σ numérica de la aguja**: ni la hoja del panel ni `NavSheet` muestran rumbo numérico; el log
-  registra eventos (`fix ok`, `fix rechazado`, `brújula ±X°`), no muestras de heading. Medir σ real
-  exige instrumentación nueva → tarea aparte y **G2** (toca el panel ya aprobado). No se improvisa.
+- **σ numérica de la aguja**: el panel **sí** muestra rumbo numérico en modo Real (`Orientación N°`),
+  así que σ se puede medir a mano con el protocolo §3 y **no hace falta instrumentación nueva**. Lo
+  que falta es un log muestra-a-muestra de heading: `Ver log` registra eventos (`fix ok`,
+  `fix rechazado`, `brújula ±X°`, `brújula arranque N°`), no cada lectura. Añadir ese log sería
+  tarea aparte y **G2** (toca el panel ya aprobado). No se improvisa.
 - **Video remoto real**: bloqueado por backend (`url_video: null`).
 - **Mapa que sigue al usuario**: bloqueado por T16.
+- **Hápticos**: el SM-A065M reporta `mIsHapticSupported = false` (D-43). El motor sí vibra con `VibrationEffect` + usage `TOUCH` (teclado Samsung, launcher), pero las `performHapticFeedback` de `VIRTUAL_KEY` y constantes Samsung salen `ignored_unsupported`. `HapticFeedback.*` de Flutter usa ese segundo camino: **probablemente no-op, pendiente de prueba directa desde la app**. Los avisos de Modo A/B no se pueden validar por hápticos aquí; el aviso visual sí. Probe ya escrito el 2026-11-27 y **pendiente de ejecutar**: `integration_test/haptics_probe_test.dart`
+(dependencia `integration_test` ya en `dev_dependencies`). Secuencia: `adb shell dumpsys vibrator_manager`
+antes → `flutter test integration_test/haptics_probe_test.dart -d <id>` →
+`adb shell dumpsys vibrator_manager` después, buscando `com.example.uthmap` y su resultado `finished`
+(funciona) o `ignored_unsupported` (no). Sin baseline previo el dumpsys arrastra registros ajenos.
+- **σ numérica de la aguja en este terminal**: sin magnetómetro (`sensor or listener is null`), no hay heading que medir; ver D-36.
 
 ## 8. Pendiente de git (D-29)
 El `.gitignore` sigue ignorando `docs` y `\docs`; lo edita el humano. Orden:

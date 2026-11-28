@@ -1,10 +1,10 @@
 # 07 — Baseline y estado real del prototipo UthMap
 
-**Actualizado el 2026-11-23** (cierre T05d, commit `ba08207`). A0 (2026-11-21) sigue siendo la auditoría base; aquí se refleja lo que ya se construyó encima.
-Método: lectura estática del Arquitecto + `flutter test` real ejecutado por el Operador (96/96) y `flutter analyze` limpio.
+**Actualizado el 2026-11-24** (cierre de campo, commit `f5e8f40`). A0 (2026-11-21) sigue siendo la auditoría base; aquí se refleja lo que ya se construyó encima.
+Método: lectura estática del Arquitecto + `flutter test` real (128/128, Operador y humano) y `flutter analyze` limpio.
 
 ## Estado verificado
-- Proyecto `C:/proyectos_flutter/uthmap`, paquete `uthmap`, host Windows. **26 archivos `.dart` en `lib/`, 11 en `test/`, 96 casos de test.**
+- Proyecto `C:/proyectos_flutter/uthmap`, paquete `uthmap`, host Windows. **27 archivos `.dart` en `lib/`, 14 en `test/`, 128 casos de test.**
 - Cliente HTTP real: `CampusApi` contra `https://orionis.osoware.com/api/v1` (`/ultima_actualizacion`, `/sincronizar_v2`), cabecera `X-Device-Id` (UUID persistido), timeout 10 s, 429 con `Retry-After`.
 - Catálogo: dos fuentes. **Bundled** `assets/data/edificios.json` (5 edificios, 30 coordenadas, `radio_cobertura_m` 20). **Remoto v2** parseado por `catalog_v2_mapper.dart` a los modelos existentes (`Catalog.originLat/Lng`, `Catalog.skipped`, `MapFootprint?` nullable).
 - Persistencia (`shared_preferences`): `uthmap.catalogV2.v1` (payload crudo v2), `uthmap.catalog.v1`, `uthmap.syncedAt.v1`, `uthmap.declination.v1`, UUID de dispositivo.
@@ -34,15 +34,15 @@ Método: lectura estática del Arquitecto + `flutter test` real ejecutado por el
 
 ## Convenciones de test
 `rootBundle.loadString(..., cache: false)` y pumps explícitos (10–12 × 100 ms); nunca `pumpAndSettle()`. Servicios inyectados (`MockClient`, `MediaCache(fetch:)`, `SensorPrefs?` nulo en tests): ningún test toca red ni disco.
-Archivos: `core_test` (15), `widget_test` (5), `sensor_quality_test`, `navigation_sensors_test`, `sensor_panel_test`, `catalog_v2_mapper_test`, `catalog_repository_sync_test`, `campus_api_test`, `media_cache_test`, `building_photo_test`, `catalog_origin_test` (4 casos: origen del catálogo, `campusPoint(0,0)`, round-trip 40/−30 m, bundled → global). **Total 96.**
+Archivos: `core_test` (15), `widget_test` (5), `sensor_quality_test`, `navigation_sensors_test` (incluye arranque de brújula real y hápticos de llegada/geocerca), `sensor_panel_test`, `catalog_v2_mapper_test`, `catalog_repository_sync_test`, `campus_api_test`, `media_cache_test`, `building_photo_test`, `catalog_origin_test` (4 casos), `catalog_fixture_invariants_test` (6 grupos del fixture real), `models_main_entrance_test` (5), `nav_sheet_small_screen_test` (4). **Total 128.**
 
 ## Brechas vivas
 1. **Medios por http:** el contrato muestra `foto_url`/`url_video` en `http://`; Android 9+ bloquea cleartext y la caché fallaría en la ficha. Mitigación T08 (cleartext solo en build debug) + pendiente servidor https.
 2. **Videos:** sin assets locales; si el payload no trae `url_video`, `video_sheet` muestra su vista de error (comportamiento esperado, no bug).
 3. **Declinación:** 0° por defecto; la real se mide en campo (G5) y se fija en el panel. No se inventa.
-4. **T07:** video remoto, OSM y filtro α **sin validar en dispositivo**.
-5. **Puertas de campo** G3–G6 pendientes.
-6. **`docs/` sin versionar** hasta que se aplique D-29 en `.gitignore` (lo edita el humano).
+4. **T07:** OSM verificado en dispositivo (2026-11-24); video remoto imposible mientras `url_video` sea `null`; filtro α pendiente.
+5. **Puertas de campo** G3, G4, G5 y G6 pendientes; T17 reprobó en el SM-A065M (aguja y avisos, T18).
+6. **`docs/` versionado** desde `f5e8f40` (D-29/D-40); `AGENTS.md` también, `.opencode`/`opencode.json` no.
 
 ## Limitaciones conocidas
 - `video_player` no reproduce en Windows desktop; OSM requiere red (`tile.openstreetmap.org`).
