@@ -37,8 +37,25 @@ Contradicción de la tarea que costó un reintento: dos tests previos afirmaban 
 ("doble pulso notification de 40 ms", "geocerca emite un pulso alarm de 120 ms").
 
 ## Estado tras el bloque
-`analyze` limpio, **137/137** (133 previos + 4 nuevos). `lib/` sin `SystemSound`. Falta la prueba
-extremo a extremo en dispositivo (T19d) y el commit (GC-5).
+`analyze` limpio, **137/137** (133 previos + 4 nuevos). `lib/` sin `SystemSound`.
+
+## T19d — cierre extremo a extremo (2026-11-29)
+`integration_test/arrival_probe_test.dart` instancia el `NavigationController` **sin inyectar `Haptics`** (canal
+real), selecciona un edificio del catálogo incluido y inyecta un fix en su entrada. Test verde con marcas
+`PROBE inicio/onArrival K/fin` sobre `9e9ad57` / `1.0.0+4`. El `dumpsys` posterior:
+
+| Hora | Estado | Uso | Duración | `reason` |
+|---|---|---|---|---|
+| 16:08:31.720 | `finished` | `NOTIFICATION` | 83 ms | `null` |
+| 16:08:31.810 | `finished` | `NOTIFICATION` | 46 ms | `null` |
+
+Dos pulsos, sin ninguna entrada `performHapticFeedback`: el camino real de la app usa el canal nativo y no
+cae al fallback. **T18 se cierra sin pisar el campus**; la percepción humana del aviso queda como punto de
+G5b, no como deuda de código.
+
+Cómo se desbloqueó el enlace (para no repetir la hora perdida): el puerto de *emparejamiento* y el de
+*conexión* son distintos y el segundo cambia al tocar el interruptor; `adb mdns services` es la fuente de
+verdad cuando el multicast funciona, y cuando no, la pantalla del teléfono justo antes de conectar.
 
 ## Límite conocido
 Queda una copia vieja de la app en **Secure Folder** (usuario 150) que `adb` no puede borrar
