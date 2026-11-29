@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../core/geo.dart';
+import '../core/haptics.dart';
 import '../core/geofence.dart';
 import '../core/sensor_quality.dart';
 import '../data/models.dart';
@@ -21,15 +21,22 @@ class NavigationController extends ChangeNotifier {
     required this.catalog,
     SensorPrefs? sensorPrefs,
     DateTime Function()? clock,
+    Haptics haptics = const ChannelHaptics(),
   }) : // Un parámetro nombrado no puede empezar por `_`, así que no se puede
        // usar el formal inicializador que sugiere el lint.
        // ignore: prefer_initializing_formals
        _sensorPrefs = sensorPrefs,
-       _clock = clock ?? DateTime.now {
+       _clock = clock ?? DateTime.now,
+       // El contrato fija el nombre público `haptics`.
+       // ignore: prefer_initializing_formals
+       _haptics = haptics {
     _reset(notify: false);
   }
 
   final Catalog catalog;
+
+  /// Puerto de avisos hápticos (canal nativo con fallback al framework).
+  final Haptics _haptics;
 
   /// `null` en tests: no se lee ni se escribe nada en disco.
   final SensorPrefs? _sensorPrefs;
@@ -427,13 +434,17 @@ class NavigationController extends ChangeNotifier {
     _notify();
   }
 
-  /// Aviso de llegada del Modo A: doble vibración ligera y silenciosa, sin
-  /// sonido. El aviso fuerte de [_alert] queda reservado a la geocerca (Modo B).
+  /// Aviso de llegada del Modo A: dos pulsos `notification` a 120 ms, ligeros y
+  /// sin sonido; `notification`/`alarm` porque `touch` depende del ajuste de
+  /// intensidad del sistema (evidencia T19b). El aviso fuerte de [_alert] queda
+  /// reservado a la geocerca (Modo B).
   void _arrivalHaptic() {
-    unawaited(HapticFeedback.lightImpact());
+    unawaited(_haptics.pulse(usage: HapticUsage.notification, durationMs: 40));
     Timer(const Duration(milliseconds: 120), () {
       if (_disposed) return;
-      unawaited(HapticFeedback.lightImpact());
+      unawaited(
+        _haptics.pulse(usage: HapticUsage.notification, durationMs: 40),
+      );
     });
   }
 
@@ -490,9 +501,11 @@ class NavigationController extends ChangeNotifier {
     }
   }
 
+  /// Geocerca del Modo B: un pulso `alarm` de 120 ms, sin sonido (D-41);
+  /// `notification`/`alarm` porque `touch` depende del ajuste de intensidad del
+  /// sistema (evidencia T19b).
   void _alert() {
-    unawaited(HapticFeedback.heavyImpact());
-    unawaited(SystemSound.play(SystemSoundType.alert));
+    unawaited(_haptics.pulse(usage: HapticUsage.alarm, durationMs: 120));
   }
 
   void _stopTicker() {

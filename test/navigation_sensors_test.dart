@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uthmap/core/geo.dart';
+import 'package:uthmap/core/haptics.dart';
 import 'package:uthmap/data/catalog_repository.dart';
 import 'package:uthmap/data/models.dart';
 import 'package:uthmap/data/sensor_prefs.dart';
@@ -50,32 +50,19 @@ Catalog _withBuildings(Catalog catalog, List<Building> buildings) => Catalog(
   skipped: catalog.skipped,
 );
 
-/// Intercepta las llamadas a `SystemChannels.platform` (hápticos y sonidos)
-/// para poder contarlas desde los tests.
-class _PlatformCalls {
-  final List<MethodCall> calls = <MethodCall>[];
+/// Doble de [Haptics] que registra cada pulso sin tocar canales reales.
+class _RecordingHaptics implements Haptics {
+  final List<({HapticUsage usage, int durationMs})> calls =
+      <({HapticUsage usage, int durationMs})>[];
 
-  int count(String method, [Object? arguments]) => calls
-      .where(
-        (call) =>
-            call.method == method &&
-            (arguments == null || call.arguments == arguments),
-      )
-      .length;
-}
-
-_PlatformCalls _capturePlatformCalls() {
-  final capture = _PlatformCalls();
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-    capture.calls.add(call);
-    return null;
-  });
-  addTearDown(
-    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-  );
-  return capture;
+  @override
+  Future<void> pulse({
+    required HapticUsage usage,
+    required int durationMs,
+    int amplitude = 255,
+  }) async {
+    calls.add((usage: usage, durationMs: durationMs));
+  }
 }
 
 void main() {
@@ -348,14 +335,15 @@ void main() {
     },
   );
 
-  testWidgets('llegada Modo A: doble impacto ligero y ningún sonido', (
+  testWidgets('llegada Modo A: doble pulso notification de 40 ms', (
     tester,
   ) async {
-    final calls = _capturePlatformCalls();
+    final haptics = _RecordingHaptics();
     final building = _withCoverage(catalog.buildings.first, 10);
     final controller = NavigationController(
       catalog: _withBuildings(catalog, [building]),
       clock: () => t0,
+      haptics: haptics,
     )..debugUseRealSensors();
 
     var arrivals = 0;
@@ -374,30 +362,31 @@ void main() {
     expect(arrivals, 1);
 
     await tester.pump();
-    expect(
-      calls.count('HapticFeedback.vibrate', 'HapticFeedbackType.lightImpact'),
-      1,
-    );
+    expect(haptics.calls, <({HapticUsage usage, int durationMs})>[
+      (usage: HapticUsage.notification, durationMs: 40),
+    ]);
 
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 120));
 
-    expect(
-      calls.count('HapticFeedback.vibrate', 'HapticFeedbackType.lightImpact'),
-      2,
-    );
-    expect(calls.count('SystemSound.play'), 0);
+    expect(haptics.calls, <({HapticUsage usage, int durationMs})>[
+      (usage: HapticUsage.notification, durationMs: 40),
+      (usage: HapticUsage.notification, durationMs: 40),
+    ]);
     expect(controller.arrived, isTrue);
     expect(arrivals, 1);
   });
 
-  testWidgets('modo B: la geocerca mantiene impacto fuerte y sonido', (
+  testWidgets('modo B: la geocerca emite un pulso alarm de 120 ms', (
     tester,
   ) async {
-    final calls = _capturePlatformCalls();
-    final controller = NavigationController(catalog: catalog, clock: () => t0)
-      ..debugUseRealSensors()
-      ..clearTarget();
+    final haptics = _RecordingHaptics();
+    final controller = NavigationController(
+      catalog: catalog,
+      clock: () => t0,
+      haptics: haptics,
+    )..debugUseRealSensors();
 
+    controller.clearTarget();
     final point = catalog.buildings.first.coordinates.first.point;
     controller.debugIngestFix(
       lat: point.lat,
@@ -410,10 +399,8 @@ void main() {
 
     expect(controller.arrived, isFalse);
     expect(controller.nearby, isNotNull);
-    expect(
-      calls.count('HapticFeedback.vibrate', 'HapticFeedbackType.heavyImpact'),
-      1,
-    );
-    expect(calls.count('SystemSound.play'), 1);
+    expect(haptics.calls, <({HapticUsage usage, int durationMs})>[
+      (usage: HapticUsage.alarm, durationMs: 120),
+    ]);
   });
 }
