@@ -51,8 +51,10 @@
 ## Pendientes al cerrar
 1. **4 capturas de §5.2** (directorio, ficha, mapa OSM, panel de sensores) y regeneración del `.docx` con
    Word COM + `LinkFormat.SavePictureWithDocument = $true`.
-2. **GC-7:** commit del bloque completo. Precondición `analyze` limpio + 139/139; sin cambios en
-   `android/`, `pubspec.yaml` ni `lib/ui/`, así que no requiere bump de `version`.
+2. **GC-7:** ejecutada el 2026-12-01 en dos commits (código y docs) tras verificar `No issues found!` y
+   `+139: All tests passed!`. Sin cambios en `android/`, `pubspec.yaml` ni `lib/ui/`, así que no requirió
+   bump de `version`. Las anotaciones de cierre del tablero posteriores al commit quedan en un tercer
+   commit de documentación.
 3. **G5b y T07 en campus** con el protocolo de `docs/08`; **G5σ** declarada limitación por falta de
    terminal con giroscopio (D-36). G6 **no** se abre sin evidencia de campo.
 
