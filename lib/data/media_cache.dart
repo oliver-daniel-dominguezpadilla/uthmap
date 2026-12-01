@@ -14,6 +14,11 @@ typedef MediaFetcher = Future<File> Function(String url);
 /// No guarda estado propio más allá de las funciones inyectadas: la caché es
 /// la del [BaseCacheManager] y las fotos las resuelve `CachedNetworkImage`.
 class MediaCache {
+  /// Crea el servicio con dependencias inyectables.
+  ///
+  /// Los tests pasan `fetcher` e `imageFactory` para no tocar red ni disco; por
+  /// defecto se usan `DefaultCacheManager` y `CachedNetworkImageProvider`, que
+  /// son la caché compartida de la app.
   MediaCache({
     MediaFetcher? fetcher,
     ImageProvider Function(String url)? imageFactory,

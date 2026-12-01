@@ -21,6 +21,7 @@ enum SyncStatus {
 
 /// Desenlace de [CatalogRepository.syncRemote]; nunca se lanza al consumidor.
 class SyncResult {
+  /// Construye el desenlace; [error] es informativo y no se propaga.
   const SyncResult({
     required this.catalog,
     required this.status,
@@ -31,6 +32,7 @@ class SyncResult {
   /// `null` solo si no había catálogo local y la sincronización falló.
   final Catalog? catalog;
 
+  /// Desenlace de la sincronización; la UI lo usa para el indicador y el aviso.
   final SyncStatus status;
 
   /// Informativo (la UI decide cómo mostrarlo); no se lanza.
@@ -43,14 +45,21 @@ class SyncResult {
 /// Catálogo del dispositivo: payload crudo de `/sincronizar_v2` persistido en
 /// clave-valor, más el catálogo legacy del prototipo (assets locales).
 class CatalogRepository {
+  /// Crea el repositorio; [api] permite inyectar un cliente falso en tests.
   CatalogRepository({CampusApi? api}) : _api = api ?? CampusApi();
 
+  /// Clave legacy del prototipo: `assets/data/edificios.json` serializado.
   static const String catalogKey = 'uthmap.catalog.v1';
+
+  /// Marca de tiempo de la sincronización simulada por [sync].
   static const String syncedAtKey = 'uthmap.syncedAt.v1';
 
-  /// Payload crudo de `/sincronizar_v2` (D-15). Una sola clave: el reemplazo
-  /// del catálogo completo es un único `setString`.
+  /// Payload crudo de `/sincronizar_v2` (D-15) en una sola clave: se guarda tal
+  /// cual, sin modelar por edificio, y el reemplazo del catálogo completo es un
+  /// único `setString`, atómico y sin estado intermedio que leer.
   static const String catalogV2Key = 'uthmap.catalogV2.v1';
+
+  /// Catálogo de respaldo empaquetado con la app; permite arrancar sin red.
   static const String assetPath = 'assets/data/edificios.json';
 
   final CampusApi _api;
@@ -87,6 +96,8 @@ class CatalogRepository {
     }
   }
 
+  /// Lee el catálogo empaquetado en assets: respaldo cuando no hay nada
+  /// persistido (primera instalación o almacenamiento corrupto).
   Future<Catalog> loadBundled() async {
     final raw = await rootBundle.loadString(assetPath);
     return Catalog.fromJson(jsonDecode(raw) as Map<String, dynamic>);
@@ -103,6 +114,9 @@ class CatalogRepository {
 
     try {
       final remoteTs = await _api.latestUpdate();
+      // Igualdad de cadena, no de fecha: `docs/01` fija comparar el string tal
+      // cual y así se evitan sorpresas de zona horaria. Si coincide no se
+      // descarga, para no gastar cuota ni reescribir preferencias al arrancar.
       if (local != null &&
           remoteTs != null &&
           remoteTs == stored?.apiTimestamp) {
@@ -115,6 +129,19 @@ class CatalogRepository {
 
       final payload = await _api.fetchCatalogPayload();
       final catalog = catalogFromSincronizarV2(payload);
+      // Un catálogo sin edificios se trata como payload no válido: no se
+      // persiste, no se toca el timestamp y se devuelve `offline` con el
+      // catálogo local intacto (invariante 4). Así un `data: []` del servidor
+      // no borra lo que el dispositivo ya tenía.
+      if (catalog.buildings.isEmpty) {
+        return SyncResult(
+          catalog: local,
+          status: SyncStatus.offline,
+          savedAt: stored?.savedAt,
+        );
+      }
+      // Se persiste solo tras mapear: si el payload no es lista o el JSON está
+      // roto se lanza y los `catch` de abajo dejan lo guardado intacto.
       final savedAt = await _saveV2(payload);
       _memoryCatalog = catalog;
       return SyncResult(
@@ -123,6 +150,8 @@ class CatalogRepository {
         savedAt: savedAt,
       );
     } on CampusApiException catch (error) {
+      // Un 429 cae aquí igual que un timeout: la UI nunca se bloquea y sigue
+      // con el catálogo local (invariante 4).
       return SyncResult(
         catalog: local,
         status: SyncStatus.offline,
@@ -145,6 +174,8 @@ class CatalogRepository {
     }
   }
 
+  /// Última persistencia conocida: `saved_at` del payload v2 y, si no existe,
+  /// la marca legacy; `null` si todavía no hubo sincronización.
   Future<DateTime?> syncedAt() async {
     final prefs = await SharedPreferences.getInstance();
     final stored = _decodeStoredV2(prefs.getString(catalogV2Key));
@@ -169,6 +200,8 @@ class CatalogRepository {
     return savedAt;
   }
 
+  /// Lee la clave v2 sin lanzar: cualquier forma inesperada se trata como
+  /// "no hay catálogo guardado" y se cae al legacy o a assets.
   _StoredCatalog? _decodeStoredV2(String? raw) {
     if (raw == null || raw.isEmpty) return null;
 
@@ -204,6 +237,8 @@ class CatalogRepository {
     return catalog;
   }
 
+  /// Borra las tres claves y la caché en memoria: deja el dispositivo como
+  /// recién instalado (el siguiente arranque vuelve a assets).
   Future<void> clearLocal() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(catalogKey);
@@ -213,6 +248,7 @@ class CatalogRepository {
   }
 }
 
+/// Forma persistida de la clave v2: envoltura, timestamp remoto y fecha local.
 class _StoredCatalog {
   const _StoredCatalog({
     required this.payload,
@@ -220,10 +256,12 @@ class _StoredCatalog {
     required this.savedAt,
   });
 
+  /// Envoltura de `/sincronizar_v2` tal como llegó del API.
   final Map<String, dynamic> payload;
 
   /// `ultima_actualizacion` de la envoltura guardada, si la traía.
   final String? apiTimestamp;
 
+  /// Momento local en que se escribió esta entrada.
   final DateTime? savedAt;
 }

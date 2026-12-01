@@ -66,6 +66,15 @@ String _singleBuildingPayload(String timestamp) => jsonEncode({
   ],
 });
 
+/// Envoltura de `/sincronizar_v2` sin edificios: `success` es `true` pero
+/// `data` viene como lista vacía.
+String _emptyPayload(String timestamp) => jsonEncode({
+  'success': true,
+  'message': 'ok',
+  'ultima_actualizacion': timestamp,
+  'data': <dynamic>[],
+});
+
 Future<Map<String, dynamic>?> _storedV2() async {
   final prefs = await SharedPreferences.getInstance();
   final raw = prefs.getString(CatalogRepository.catalogV2Key);
@@ -280,4 +289,74 @@ void main() {
       expect(stored!['api_timestamp'], _fixtureTimestamp);
     },
   );
+
+  test('payloadVacioNoPisaElCatalogoLocal', () async {
+    SharedPreferences.setMockInitialValues({});
+    var emptyPayload = false;
+    final repository = _repository(
+      MockClient((request) async {
+        if (request.url.path.endsWith('/ultima_actualizacion')) {
+          return _latestUpdate(
+            emptyPayload ? _newTimestamp : _fixtureTimestamp,
+          );
+        }
+        return _json(
+          emptyPayload ? _emptyPayload(_newTimestamp) : _fixtureBody(),
+        );
+      }),
+    );
+
+    final first = await repository.syncRemote();
+    expect(first.status, SyncStatus.actualizado);
+    expect(first.catalog!.buildings, hasLength(3));
+
+    final prefs = await SharedPreferences.getInstance();
+    final before = prefs.getString(CatalogRepository.catalogV2Key);
+    expect(before, isNotNull);
+
+    // Timestamp distinto para que el atajo `sinCambios` no oculte la descarga:
+    // el servidor sí responde `data: []` y el repositorio debe rechazarlo.
+    emptyPayload = true;
+    final result = await repository.syncRemote();
+
+    expect(result.status, SyncStatus.offline);
+    expect(prefs.getString(CatalogRepository.catalogV2Key), before);
+    expect(result.catalog, isNotNull);
+    expect(result.catalog!.version, _fixtureTimestamp);
+    expect(result.catalog!.buildings, hasLength(3));
+
+    final local = await repository.loadLocal();
+    expect(local!.version, _fixtureTimestamp);
+    expect(local.buildings, hasLength(3));
+  });
+
+  test('payloadVacioNoActualizaTimestamp', () async {
+    SharedPreferences.setMockInitialValues({});
+    var emptyPayload = false;
+    final repository = _repository(
+      MockClient((request) async {
+        if (request.url.path.endsWith('/ultima_actualizacion')) {
+          return _latestUpdate(
+            emptyPayload ? _newTimestamp : _fixtureTimestamp,
+          );
+        }
+        return _json(
+          emptyPayload ? _emptyPayload(_newTimestamp) : _fixtureBody(),
+        );
+      }),
+    );
+
+    final first = await repository.syncRemote();
+    expect(first.status, SyncStatus.actualizado);
+    final beforeSyncedAt = await repository.syncedAt();
+    expect(beforeSyncedAt, isNotNull);
+    expect(beforeSyncedAt, first.savedAt);
+
+    emptyPayload = true;
+    final result = await repository.syncRemote();
+
+    expect(result.status, SyncStatus.offline);
+    expect(result.savedAt, beforeSyncedAt);
+    expect(await repository.syncedAt(), beforeSyncedAt);
+  });
 }

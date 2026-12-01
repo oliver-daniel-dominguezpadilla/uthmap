@@ -19,8 +19,11 @@ const Duration defaultCampusApiTimeout = Duration(seconds: 10);
 /// Espera máxima que se acepta respetar con un reintento único tras un 429.
 const Duration _maxRateLimitRetry = Duration(seconds: 2);
 
-/// Fallo de red, HTTP o de formato; el consumidor nunca ve otra excepción.
+/// Fallo de red, HTTP o de formato: el cliente envuelve así todas sus averías,
+/// salvo la del proveedor de UUID, que se propaga tal cual.
 class CampusApiException implements Exception {
+  /// [RateLimitedException] aísla el 429; el timeout y los 5xx caen aquí, con
+  /// `message == 'timeout'` y [statusCode] `null`, o con [statusCode] del HTTP.
   const CampusApiException({this.statusCode, required this.message});
 
   /// Código HTTP cuando el fallo proviene de una respuesta.
@@ -36,6 +39,7 @@ class CampusApiException implements Exception {
 
 /// 429: cuota agotada por dispositivo; respetar [retryAfter] antes de reintentar.
 class RateLimitedException extends CampusApiException {
+  /// 429 con `Retry-After` ya interpretado; [retryAfter] puede ser `null`.
   const RateLimitedException({required super.message, this.retryAfter})
     : super(statusCode: 429);
 
@@ -52,6 +56,10 @@ class RateLimitedException extends CampusApiException {
 /// Todas las peticiones llevan `Accept: application/json` y
 /// `X-Device-Id: <uuid>`; el UUID se resuelve una sola vez por instancia.
 class CampusApi {
+  /// Recorta la barra final de [baseUrl] para no duplicar `/` al componer rutas
+  /// y memoiza el UUID: una sola resolución por instancia.
+  ///
+  /// [client] y [sleep] se inyectan para que los tests no toquen red ni reloj.
   CampusApi({
     http.Client? client,
     String baseUrl = defaultOrionisBaseUrl,
@@ -73,6 +81,7 @@ class CampusApi {
   /// Plazo máximo por petición; inyectable en tests.
   final Duration timeout;
 
+  /// Caché de la promesa del UUID: evita leer el almacenamiento en cada request.
   Future<String>? _deviceIdFuture;
 
   /// `GET /ultima_actualizacion` -> timestamp ISO 8601 o `null`.
@@ -115,8 +124,14 @@ class CampusApi {
 
   Uri _uri(String path) => Uri.parse('$_baseUrl/$path');
 
+  /// Resuelve el UUID una sola vez y reutiliza la misma promesa; si el
+  /// almacenamiento falla, el error se propaga y quien sincroniza acaba en
+  /// `offline`, nunca colgado esperando al identificador.
   Future<String> _requireDeviceId() => _deviceIdFuture ??= _deviceIdProvider();
 
+  /// Petición JSON con la política de la casa: un único reintento ante 429 y
+  /// ninguno ante 5xx, sin backoff exponencial; así el arranque queda acotado
+  /// y siempre se puede caer al catálogo local.
   Future<Map<String, dynamic>> _getJson(String path) async {
     final deviceId = await _requireDeviceId();
 
@@ -127,6 +142,8 @@ class CampusApi {
 
       if (response.statusCode == 429) {
         final retryAfter = _parseRetryAfter(response.headers);
+        // Solo se espera si `Retry-After` es numérico y corto (≤ 2 s): una
+        // espera mayor retrasaría el arranque y el catálogo local ya sirve.
         if (attempt == 1 &&
             retryAfter != null &&
             retryAfter <= _maxRateLimitRetry) {
@@ -150,6 +167,8 @@ class CampusApi {
     }
   }
 
+  /// Envuelve cualquier fallo del transporte en [CampusApiException]; el plazo
+  /// [timeout] evita que una red muda retrase el arranque.
   Future<http.Response> _get(String path, String deviceId) async {
     try {
       return await _client
@@ -165,6 +184,8 @@ class CampusApi {
     }
   }
 
+  /// Exige `success == true` para que un 200 con error lógico no pase por
+  /// catálogo válido (contrato §"Errores a manejar").
   Map<String, dynamic> _decodeEnvelope(String body) {
     Object? decoded;
     try {
@@ -186,6 +207,8 @@ class CampusApi {
     return decoded;
   }
 
+  /// Mensaje de error del cuerpo, o `null` si no es JSON: el que lanza rellena
+  /// con un texto por defecto, así el consumidor siempre recibe algo legible.
   String? _messageFromBody(String body) {
     try {
       final decoded = jsonDecode(body);
@@ -199,6 +222,8 @@ class CampusApi {
     return null;
   }
 
+  /// `Retry-After` en segundos; `null` si falta o no es numérico, porque en ese
+  /// caso no hay espera fiable que respetar.
   Duration? _parseRetryAfter(Map<String, String> headers) {
     final raw = headers['retry-after'] ?? headers['Retry-After'];
     if (raw == null) return null;
