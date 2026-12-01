@@ -36,10 +36,10 @@ td { border: 1px solid #D8DCE3; padding: 4pt 6pt; vertical-align: top; }
 <b>Documentación funcional, técnica y de validación</b><br>
 Proyecto final &mdash; Desarrollo de Aplicaciones Móviles<br>
 Universidad Tecnológica de Hermosillo<br><br>
-<b>Integrantes del equipo:</b> <span class="pend">[COMPLETAR: nombre completo y matrícula de cada integrante]</span><br>
-<b>Profesor:</b> <span class="pend">[COMPLETAR: nombre del profesor]</span><br>
-<b>Repositorio:</b> <span class="pend">[COMPLETAR: URL del repositorio en GitLab]</span><br>
-<b>Fecha de entrega:</b> 25 de noviembre de 2026
+<b>Integrantes del equipo:</b> Domínguez Padilla Oliver Daniel (25311067) &middot; Aguayo González Édgar Steven (25311035) &middot; Madrid Sánchez Román Alejandro (25311020)<br>
+<b>Profesor:</b> Alejandro Osorio Gálvez<br>
+<b>Repositorio:</b> https://github.com/oliver-daniel-dominguezpadilla/uthmap (público)<br>
+<b>Fecha de entrega:</b> 1 de diciembre de 2026
 </p>
 
 <h1 class="pagebreak">1. Introducción o contexto del proyecto</h1>
@@ -73,24 +73,24 @@ Universidad Tecnológica de Hermosillo<br><br>
 <h2>1.2. Reparto de trabajo y uso de IA</h2>
 
 <h3>1.2.1. Repositorio y arranque del proyecto</h3>
-<p>El proyecto base de Flutter lo creó <span class="pend">[COMPLETAR: quién ejecutó la creación del proyecto y en qué equipo]</span> y el repositorio en GitLab lo creó <span class="pend">[COMPLETAR: quién lo creó y con qué visibilidad]</span>. La vinculación entre el proyecto local y GitLab, la definición de la rama principal, la política de ramas y la ejecución de las subidas de código las llevó <span class="pend">[COMPLETAR: quién]</span>.</p>
+<p>El proyecto base de Flutter lo creó Oliver Daniel Domínguez Padilla en su propia computadora y el repositorio en GitHub lo creó él mismo, con visibilidad pública, para que el profesor y los compañeros pudieran revisarlo sin cuentas adicionales. La vinculación entre el proyecto local y GitHub, la definición de la rama principal, la política de ramas y la ejecución de las subidas de código las llevó Oliver Daniel Domínguez Padilla, y ningún push salió sin la revisión del diff por parte de otro integrante.</p>
 <p>El flujo fue sencillo a propósito: una rama <code>main</code> estable, trabajo local por bloques y commits con mensaje en formato convencional (<code>feat</code>, <code>fix</code>, <code>docs</code>). Ningún bloque se publicaba sin <code>flutter analyze</code> limpio y la batería de pruebas en verde. Esa regla, aunque parezca burocrática, evitó varias regresiones: en dos ocasiones una corrección de interfaz rompió pruebas de cálculo y el commit no llegó a salir.</p>
 
 <h3>1.2.2. Planificación y reparto con apoyo de IA</h3>
 <p>La IA no se usó como generador de código a ciegas, sino como herramienta de planificación con un rol explícito. Definimos dos roles sobre el mismo modelo de lenguaje: un <b>arquitecto</b>, que solo analiza, escribe especificaciones y descompone el trabajo en tareas atómicas, y un <b>operador</b>, que implementa una sola tarea a la vez y devuelve un reporte con los comandos ejecutados y sus resultados. El arquitecto tiene prohibido tocar el código y el operador tiene prohibido rediseñar: cualquier desviación vuelve al arquitecto.</p>
 <p>Ese reparto se materializó en siete documentos de especificación escritos antes del código: requisitos y trazabilidad, contrato de la API, algoritmos con vectores de prueba, arquitectura móvil, sistema de diseño, flujo de trabajo y protocolo de orquestación. Además se mantuvo un tablero de estado con cada tarea, sus reintentos y sus criterios de aceptación. La consecuencia práctica es que cada cambio llegó con su justificación escrita y ningún integrante tuvo que adivinar por qué una función estaba implementada de cierta manera.</p>
-<p>El reparto de la investigación siguió la naturaleza del problema: <span class="pend">[COMPLETAR: quién investigó GPS y permisos]</span> se encargó de la librería de geolocalización y del ciclo de permisos; <span class="pend">[COMPLETAR: quién]</span> estudió la fórmula de Haversine y el cálculo de rumbo, incluido el paso de 360&deg; a 0&deg;; <span class="pend">[COMPLETAR: quién]</span> profundizó en el magnetómetro, el filtro pasa-bajas y la declinación magnética; <span class="pend">[COMPLETAR: quién]</span> trabajó el almacenamiento local y la sincronización con la API; y <span class="pend">[COMPLETAR: quién]</span> tradujo los wireframes a componentes de Flutter. La integración se hizo por contrato: quien consumía una función acordaba su firma antes de que existiera, de modo que el cálculo geodésico pudo probarse con vectores numéricos mientras la interfaz todavía era un esbozo.</p>
+<p>El reparto de la investigación siguió la naturaleza del problema: Édgar Steven Aguayo González se encargó de la librería de geolocalización y del ciclo de permisos; Román Alejandro Madrid Sánchez estudió la fórmula de Haversine y el cálculo de rumbo, incluido el paso de 360&deg; a 0&deg;; Édgar Steven Aguayo González profundizó en el magnetómetro, el filtro pasa-bajas y la declinación magnética; Oliver Daniel Domínguez Padilla trabajó el almacenamiento local y la sincronización con la API; y Román Alejandro Madrid Sánchez tradujo los wireframes a componentes de Flutter. La integración se hizo por contrato: quien consumía una función acordaba su firma antes de que existiera, de modo que el cálculo geodésico pudo probarse con vectores numéricos mientras la interfaz todavía era un esbozo.</p>
 
 <h3>1.2.3. Codificación, pruebas y dinámica del equipo</h3>
 <p>La codificación se organizó por módulos con fronteras claras: <code>lib/core/</code> contiene funciones puras (geodesia, geocercas, calidad de sensores) sin dependencias de Flutter ni de plugins; <code>lib/data/</code> contiene modelos, cliente HTTP, repositorio de catálogo y caché de medios; <code>lib/state/</code> orquesta el estado de navegación; y <code>lib/ui/</code> contiene pantallas y componentes. Cada integrante fue responsable de los módulos que investigó, y la regla de oro fue que la lógica pura no podía importar nada de interfaz, de modo que pudiera verificarse sin emulador.</p>
-<p>La verificación del código generado por IA nunca se limitó a que compilara. Para cada módulo se hizo lo siguiente: se leyó el código completo antes de aceptarlo, se identificaron los supuestos ocultos (por ejemplo, que todo edificio tiene al menos una coordenada), se escribió una prueba que fallara si el supuesto se rompía y se ejecutó el analizador estático hasta dejarlo sin advertencias. La suite pasó de 20 pruebas en el prototipo original a 128 al cierre de la etapa actual, y varias existen precisamente porque una suposición de la IA resultó falsa al ejecutarse.</p>
+<p>La verificación del código generado por IA nunca se limitó a que compilara. Para cada módulo se hizo lo siguiente: se leyó el código completo antes de aceptarlo, se identificaron los supuestos ocultos (por ejemplo, que todo edificio tiene al menos una coordenada), se escribió una prueba que fallara si el supuesto se rompía y se ejecutó el analizador estático hasta dejarlo sin advertencias. La suite pasó de 20 pruebas en el prototipo original a 139 al cierre de la etapa actual, y varias existen precisamente porque una suposición de la IA resultó falsa al ejecutarse.</p>
 <p>Las pruebas se hicieron en dos niveles. Las automáticas (<code>flutter test</code>) cubren geodesia con vectores calculados a mano, el analizador del payload real, el filtro de calidad de posiciones, el reintento ante el límite de peticiones, la caché de medios y el comportamiento de los widgets en pantalla pequeña. Las manuales se hicieron en dispositivo físico, un Samsung SM-A065M con Android, porque el emulador no reporta magnetómetro ni GPS reales y cualquier validación de sensores ahí habría sido ficticia. En ese teléfono se detectaron y corrigieron tres defectos que las pruebas automáticas no podían ver: un desbordamiento de 22&nbsp;px en el panel de navegación a 360&times;800, una excepción al consultar el acceso de un edificio sin entradas y una aguja que no giraba por un valor inicial mal sembrado en el filtro.</p>
-<p>El desarrollo se concentró en <span class="pend">[COMPLETAR: una / dos / tres]</span> computadora(s): <span class="pend">[COMPLETAR: quién tenía el entorno principal]</span>. Los demás integrantes participaron mediante <span class="pend">[COMPLETAR: revisión de código, pruebas en su propio teléfono, redacción de especificaciones, diseño de pantallas, etc.]</span>. La concentración no impidió la participación porque el repositorio contenía también la documentación y el tablero de tareas: cualquiera podía revisar un diff, cuestionar una decisión o instalar el APK de prueba en su propio dispositivo.</p>
+<p>El desarrollo se concentró en tres computadoras, una por integrante, con el entorno principal de Flutter y Android en la de Oliver Daniel Domínguez Padilla. Los demás integrantes participaron mediante el diseño de las pantallas y la revisión de los cambios (Román Alejandro Madrid Sánchez) y la ejecución de las pruebas en su propio teléfono (Édgar Steven Aguayo González). La concentración no impidió la participación porque el repositorio contenía también la documentación y el tablero de tareas: cualquiera podía revisar un diff, cuestionar una decisión o instalar el APK de prueba en su propio dispositivo.</p>
 
 <h3>1.2.4. Responsabilidad en el uso de IA y validación del código</h3>
 <p>Usamos IA en cinco frentes concretos: generar el esqueleto de clases nuevas (el repositorio de catálogo y el filtro de calidad de posiciones), explicar fórmulas que no dominábamos (declinación magnética e histéresis de geocercas), adaptar el analizador JSON al contrato real del servicio, proponer pruebas para casos límite y redactar documentación técnica. En todos los casos hubo que ajustar la salida: la primera versión del cliente HTTP lanzaba excepciones al consumidor y exigimos que devolviera un resultado tipado para que un error 429 nunca bloqueara la interfaz; la primera versión del analizador suponía que todos los edificios traen coordenadas, cuando el payload real incluye dos inmuebles sin ninguna; y la primera versión del filtro de brújula arrancaba con un valor sembrado que desviaba el rumbo decenas de lecturas.</p>
 <p>La validación se hizo con tres preguntas por cada entrega: ¿el resultado coincide con lo que dice el contrato del servicio o el wireframe?, ¿qué pasa cuando falta un dato, hay un error de red o el sensor no responde?, ¿podemos explicar cada línea sin leerla de nuevo? Si alguna respuesta era negativa, la tarea no se cerraba. Se establecieron además invariantes numéricos que no se negocian (radio terrestre de 6&nbsp;371&nbsp;000&nbsp;m, llegada igual al mínimo entre 15&nbsp;m y el radio de cobertura, ángulo de aguja igual al rumbo menos el rumbo del usuario, módulo 360) y se congelaron con pruebas, de modo que una modificación futura que los rompiera fallara de inmediato.</p>
-<p>Dominios para explicación en vivo: <span class="pend">[COMPLETAR: qué parte domina cada integrante; por ejemplo: &laquo;integrante 1: geodesia y Haversine; integrante 2: sensores y filtro; integrante 3: interfaz y sistema de diseño&raquo;]</span>.</p>
+<p>Dominios para explicación en vivo: Oliver Daniel Domínguez Padilla &mdash; contrato de la API, capa de datos, sincronización y caché de medios; Román Alejandro Madrid Sánchez &mdash; geodesia (Haversine, rumbo y filtro de ángulos), sistema de diseño y pantallas; Édgar Steven Aguayo González &mdash; sensores, geocercas, avisos hápticos y validación en dispositivo.</p>
 
 <h1 class="pagebreak">2. Alcance actual y futuros</h1>
 
@@ -657,7 +657,7 @@ lib/
   state/     controlador de navegación (sensores, modos, avisos, registro)
   ui/        pantallas (bienvenida, directorio, ficha, navegación) y componentes
   app.dart   composición, tema y ciclo de vida de los sensores
-test/        pruebas unitarias y de widgets (128 en total)
+test/        pruebas unitarias y de widgets (139 en total)
 assets/      catálogo incluido, imágenes y tipografías
 docs/        especificaciones, contrato de API, algoritmos y tablero de tareas
 </pre>
@@ -666,23 +666,10 @@ docs/        especificaciones, contrato de API, algoritmos y tablero de tareas
 flutter pub get
 dart format .
 flutter analyze      <- debe terminar sin advertencias
-flutter test         <- 128 pruebas, todas en verde
+flutter test         &lt;- 139 pruebas, todas en verde
 flutter run -d &lt;dispositivo Android&gt;
 </pre>
 <p>Cobertura de la batería de pruebas por área: geodesia y Haversine con vectores manuales; rumbo, aguja y normalización de ángulos; filtro de calidad de posiciones; geocercas con histéresis; analizador del payload real con sus invariantes (accesos, origen, radios); cliente HTTP con límite de peticiones y tiempos de espera; repositorio de catálogo y sincronización; caché de medios y precarga de videos; y comportamiento de los widgets en pantallas pequeñas.</p>
 
-<h1 class="pagebreak">Nota para el equipo (borrar antes de entregar)</h1>
-<div class="pendbox">
-<p style="margin-bottom:6pt"><b>Este documento se generó a partir del código real del repositorio y de los documentos de especificación.</b> Todo lo que aparece en rojo es un dato que solo el equipo conoce y que no se inventó a propósito. Antes de entregar hay que resolverlos:</p>
-<ol style="margin-bottom:6pt">
-<li>Portada: integrantes con matrícula, nombre del profesor y URL del repositorio en GitLab.</li>
-<li>1.2.1: quién creó el proyecto de Flutter, quién creó el repositorio y quién lo vinculó y gestionó.</li>
-<li>1.2.2: quién investigó GPS y permisos, quién Haversine y rumbo, quién magnetómetro y filtro, quién almacenamiento y sincronización, y quién la interfaz.</li>
-<li>1.2.3: en cuántas computadoras se desarrolló, quién tenía el entorno principal y cómo participaron los demás.</li>
-<li>1.2.4: qué parte domina cada integrante para explicarla en vivo.</li>
-<li>5.2: faltan cuatro capturas (directorio, ficha, mapa y panel de sensores). Se marcaron con recuadros de borde punteado.</li>
-</ol>
-<p style="margin-bottom:0"><b>Dos puntos que conviene defender en la exposición:</b> (1) no se usó almacén cifrado como en el proyecto de referencia porque el catálogo es público; si se pidiera explícitamente, el cambio es de una línea de dependencia y una justificación de costo. (2) La app funciona sin red por diseño, y el mapa de OpenStreetMap se declara como complemento que sí requiere conexión, en lugar de prometer algo que no cumple.</p>
-</div>
 </body>
 </html>

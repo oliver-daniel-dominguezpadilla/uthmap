@@ -52,15 +52,16 @@ Raíz: `{ success, ultima_actualizacion, data, message }`.
 1. Arranque con red: `GET /ultima_actualizacion`.
 2. Si `data == ultima_sync_local` → conservar datos. Comparar por igualdad de string, no por orden.
 3. Si difiere → `GET /sincronizar_v2` → reemplazo atómico del catálogo + descarga de imágenes → guardar el nuevo timestamp **solo si todo terminó bien**.
-4. Sin red, 429 o error → usar catálogo local; mensaje discreto (snackbar). Respetar `Retry-After` para reintentos en segundo plano.
+4. Sin red, 429 o error → usar catálogo local; mensaje discreto (snackbar). `Retry-After` solo se respeta dentro del arranque, con un reintento único y acotado (D-30).
 
 ## Errores a manejar
 | Código | Comportamiento |
 |---|---|
 | 200 con `success:false` o `data:null` | Tratar como fallo, conservar local |
+| 200 con `data: []` (sin edificios) | Tratar como fallo, conservar local; no persistir ni avanzar el timestamp |
 | 404 | Edificio inexistente/inactivo |
-| 429 | Offline-first, snackbar, esperar `Retry-After` |
-| 500 / timeout / sin red | Conservar local, reintento con backoff |
+| 429 | Offline-first, snackbar; un reintento único solo si `Retry-After ≤ 2 s` (D-30) |
+| 500 / timeout / sin red | Conservar local, estado `offline`; **sin** reintento ni backoff (D-30) |
 
 ## Claves locales sugeridas
 `campus_catalogo_offline` (JSON del catálogo), `campus_ultima_sincronizacion` (string timestamp), `device_id` (UUID).
